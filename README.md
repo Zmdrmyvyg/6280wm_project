@@ -14,7 +14,7 @@ configs/       policy.yaml,world_model.yaml,planner.yaml,evaluation.yaml,explora
 checkpoints/   SHA256 manifest;only the selected policy checkpoint is a release asset
 scripts/       full benchmark runner,asset verification,asset download
 third_party/   pinned official simulator and minimal MIT MultiImageObsEncoder utilities
-provenance/    original manifests and exact historical training/collection sources
+provenance/    source mapping and exact historical training/collection sources
 ```
 
 ## Install
@@ -72,6 +72,6 @@ Configs and code are separate. Changing YAML creates a different experiment.
 
 ## Checkpoint and source provenance
 
-checkpoints/manifest.json binds every asset;provenance/original_manifest.json
-retains the exact historical run hashes. Upstream attribution is in THIRD_PARTY.md.
+checkpoints/manifest.json records the expected runtime asset hashes.
+Upstream attribution is in THIRD_PARTY.md.
 This is a private course/research snapshot,not an official course baseline result.
