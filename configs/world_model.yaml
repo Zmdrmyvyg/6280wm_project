@@ -1,0 +1,51 @@
+encoder:
+  kind: dino_frozen_multi_image
+  model: facebook/dinov2-small
+  frozen: true
+  views:
+  - front_rgb
+  - side_rgb
+  view_dim: 384
+  latent_dim: 768
+  resize:
+  - 224
+  - 224
+  imagenet_normalization: true
+  crop: null
+  encoding_precision: float32
+dynamics:
+  latent_dim: 768
+  action_dim: 25
+  num_frequencies: 768
+  learnable_frequencies: true
+  z_std_floor: 0.0001
+  action_std_floor: 0.01
+training:
+  global_batch_size: 128
+  original_batch_size: 64
+  exploration_batch_size: 64
+  lr: 1.0e-05
+  weight_decay: 0.001
+  max_epochs: 100
+  early_patience: 5
+  early_min_steps: 20000
+  validation_every: 1000
+  loss: 16 endpoint rollout MSE;encoder frozen
+  selected_step: 19000
+  completed_steps: 24000
+  early_relative_delta: 0.005
+checkpoints:
+  dynamics: checkpoints/wm.pt
+  encoder: checkpoints/encoder.pt
+  count_readout: checkpoints/count.pt
+pretraining:
+  global_batch_size: 128
+  lr: 1.0e-05
+  weight_decay: 0.001
+  max_epochs: 100
+  seed: 42
+  teacher_forced_pairs: 3
+  early_patience: 5
+  early_relative_delta: 0.005
+  selected_step: 490000
+  completed_epochs: 13

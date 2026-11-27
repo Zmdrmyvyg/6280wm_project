@@ -1,0 +1,26 @@
+scene_counts:
+  train: 4000
+  val: 400
+  test: 200
+anchors_per_scene: 4
+candidates_per_anchor: 16
+blocks_per_candidate: 16
+candidate_mix:
+  policy: 8
+  perturbed_policy: 4
+  planner: 2
+  ensemble_disagreement: 2
+perturbation_sigmas:
+- 0.05
+- 0.1
+- 0.2
+- 0.2
+policy_proposals_before_selection: 40
+seed: 937
+retain_failures: true
+exclude_benchmark_scenes: true
+training_candidate_trajectories: 256000
+validation_candidate_trajectories: 25600
+test_candidate_trajectories: 12800
+note: branching from restored recorded states;not256k full-scene episodes;oldFM90k
+  proposals;WM training only

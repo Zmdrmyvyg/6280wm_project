@@ -1,0 +1,27 @@
+default: sqp_tvlqr
+variants:
+- cem
+- sqp
+- sqp_tvlqr
+radius_std: 0.2
+cumulative_wrist_command_budget_m: 0.002
+native_wrist_command_scale_m: 0.015
+count_weight: 0.25
+image_weight: 0.01
+residual_penalty: 1.0
+residual_normalizer: 125
+iterations: 3
+cem:
+  samples: 32
+  elites: 8
+  initial_std: 0.05
+  minimum_std: 0.005
+sqp:
+  damping: 0.05
+  line_search:
+  - 1.0
+  - 0.5
+  - 0.25
+  - 0.125
+  - 0.0
+optimized_coordinates: first block,5native steps x XYZ=15;22finger channels unchanged
