@@ -4,18 +4,6 @@ Selected CIS6280 dual-view stacking pipeline: **goal-conditioned Flow Matching
 policy + frozen generic DINOv2-small + exploration-adapted Fourier WM + SQP+TVLQR**.
 Original300scenes x policy seeds0/2/3=900episodes per controller.
 
-| Controller | Mean peak boxes | Peak>=2 | Peak4 | Official release/hold success |
-|---|---:|---:|---:|---:|
-| Goal-conditioned FM only |2.317778|715/900|112/900|70/900|
-| +Fourier+CEM |2.334444|732/900|112/900|61/900|
-| +Fourier+SQP |2.353333|724/900|123/900|71/900|
-| +Fourier+SQP+TVLQR |**2.370000**|723/900|134/900|72/900|
-
-The paired planner-vs-new-policy confidence intervals include zero. Most gain over
-oldFM1.586667 already appears in the new goal-conditioned policy. Peak4 differs
-from official released/held success. This repository packages the audited version;
-reorganization checks are not a repeated900case evaluation. See docs/RESULTS.md.
-
 ## Layout
 
 ```text
@@ -23,10 +11,9 @@ planner/       CEM,projected SQP,TVLQR feedback,analytic wrist derivatives
 world_model/   Fourier recurrence,DINO encoder,count head,replay trainer,exploration source
 policy/        goal adapter,FM transformer,sampler,agent,data and fine-tuning
 configs/       policy.yaml,world_model.yaml,planner.yaml,evaluation.yaml,exploration.yaml
-checkpoints/   SHA256 manifest;large model files are private release assets
+checkpoints/   SHA256 manifest;only the selected policy checkpoint is a release asset
 scripts/       full benchmark runner,asset verification,asset download
 third_party/   pinned official simulator and minimal MIT MultiImageObsEncoder utilities
-results/       original complete metrics and coverage audits
 provenance/    original manifests and exact historical training/collection sources
 ```
 
@@ -41,15 +28,16 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m scripts.download_checkpoints --repo Zmdrmyvyg/6280wm_project
-python -m scripts.verify_assets
 python -m scripts.setup_simulator
 ```
 
-Private checkpoint downloads require `gh auth login`,or manually download the
-files from the private **best-2.370** release into checkpoints/. The selected
-policy checkpoint is the exact EMA60000 bytes used for evaluation. No raw training
-dataset or11GBlatent cache is included. DINO weights are already in encoder.pt;
-no pretrained visual download occurs when loading the packaged inference encoder.
+Private checkpoint downloads require `gh auth login`, or manually download
+`policy.pt` from the private **best-2.370** release into `checkpoints/`.
+This is the selected goal-conditioned FM EMA60000 checkpoint.
+Only this policy weight is published. WM, encoder, count-head weights, goals and
+latent caches must be supplied separately at the paths in `configs/` before
+running inference. The asset manifest records their expected checksums.
+Raw datasets and evaluation results are not published.
 
 ## Evaluate
 
