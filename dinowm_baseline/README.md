@@ -1,14 +1,29 @@
-# DINO-WM baseline
+# Goal-policy improvements, planner comparisons and the DINO-WM baseline
 
-A DINO-WM world model that drops into this pipeline in place of the Fourier model: the policy,
-count head and CEM planner stay as they are. Everything is in this folder; nothing else in the
-repository is changed.
+Everything is in this folder; nothing else in the repository is changed. It extends branch
+`dinowm-baseline` (the DINO-WM world model and the plain flow-matching policy are the same files).
+
+**Main result:** `checkpoints/policy.pt` alone, with its flow-matching samples started from noise
+of standard deviation 0.3 instead of 1, reaches **3.024 mean boxes** over the 900 benchmark
+episodes (2.422 at 1). No retraining, no extra data, the same compute per decision. With the
+lower noise, the planners (`rank`, CEM, SQP on the Fourier model) no longer add anything.
 
 | File | What it is |
 |---|---|
-| `checkpoints/dinowm_cls.pt` | DINO-WM predictor on the 768-D latents (stable-worldmodel's `CausalPredictor`, 6 layers, 3 history frames, 19.4 M parameters). Trained on the course demonstrations only (train split of `jepa-cache-4cube-20k`, your `latents.f16`), z-scored with the statistics in `policy.pt`. Epoch 15, validation loss 0.1749. |
-| `checkpoints/base_fm_policy.pt.part-*` | Plain flow-matching policy: `policy.train_base` with the `base_training` defaults on the same latents. Stopped early at step 100,000; EMA weights of step 90,000, validation loss 0.2405. In two parts because of GitHub's 100 MB file limit. |
-| `train_cls.py`, `pipeline_agent.py`, `evaluate_pipeline.py`, `encode_cls.py` | Model and training, agents, benchmark runner, encoder with public weights. |
+| `pipeline_agent.py` | The repository's agents with our encoder (public DINOv2 weights), goal latents encoded on reset, and either world model. `scaled_sample` is `DFPolicy.sample` started from scaled noise (`--noise`). `rank` is the course planner's rule: the best of N policy samples by predicted distance to the goal. |
+| `evaluate_pipeline.py` | The 900 benchmark episodes as in `scripts/evaluate.py` (300 scenes x policy seeds 0, 2, 3), one JSON per episode, resumable, `summary.json` at the end. |
+| `compare_runs.py` | Summary of a run and paired comparisons with others over the episodes they share (95% interval from resampling scenes). |
+| `collect_rollouts.py`, `finetune_policy.py` | Self-imitation: run the goal policy on training-split scenes, fine-tune it on the segments in which it stacked a box. |
+| `encode_cls.py`, `train_cls.py`, `compare_prediction.py` | The DINO-WM baseline: encoder, predictor and training, prediction error against the Fourier model. |
+| `agent.py`, `convert.py`, `evaluate.py`, `frames.py`, `train.py` | An earlier patch-level DINO-WM with the course policy (reference only). |
+| `checkpoints/dinowm_cls.pt` | DINO-WM predictor on the 768-D latents (stable-worldmodel's `CausalPredictor`, 6 layers, 3 history frames, 19.4 M parameters), course demonstrations only. Validation loss 0.1749. |
+| `checkpoints/base_fm_policy.pt.part-*` | Plain flow-matching policy (`policy.train_base` defaults, no goal input), EMA weights of step 90,000. |
+| `checkpoints/goal_si60_policy.pt.part-*` | `policy.pt` fine-tuned for 6,000 steps on batches of 60% its own successful segments (1,000 rollouts on training scenes) and 40% demonstrations. |
+| `checkpoints/goal_si30_policy.pt.part-*` | The same with 30% own segments. |
+| `checkpoints/goal_si2_policy.pt.part-*` | Second round: `goal_si60` fine-tuned on the segments of both rounds (2,000 rollouts). Worse than `goal_si60`. |
+| `scripts/` | Our server scripts and the full experiment log (`scripts/README.md`). |
+
+Files over GitHub's 100 MB limit are split into parts.
 
 ## Run
 
@@ -16,53 +31,136 @@ From the repository root:
 
 ```bash
 pip install "stable-worldmodel @ git+https://github.com/galilai-group/stable-worldmodel@21446f1" transformers
-cat dinowm_baseline/checkpoints/base_fm_policy.pt.part-* > dinowm_baseline/checkpoints/base_fm_policy.pt
+cd dinowm_baseline/checkpoints && for f in *.part-aa; do cat "${f%.part-aa}".part-* > "${f%.part-aa}"; done && cd ../..
 
-PYTHONPATH=third_party/course python -m dinowm_baseline.evaluate_pipeline --planner cem \
-    --world-model dinowm_baseline/checkpoints/dinowm_cls.pt --pipeline . \
-    --goals checkpoints/goals.npz --out runs/eval_dinowm --shards N --shard-index i
+# the best entry: policy.pt alone, noise 0.3
+PYTHONPATH=third_party/course python -m dinowm_baseline.evaluate_pipeline --planner policy_only --noise 0.3 \
+    --pipeline . --goals checkpoints/goals.npz --out runs/eval --shards N --shard-index i
+# the same with SQP on the Fourier model, CEM on DINO-WM, or a fine-tuned policy
+... --planner sqp --noise 0.3 ...
+... --planner cem --world-model dinowm_baseline/checkpoints/dinowm_cls.pt ...
+... --planner policy_only --policy dinowm_baseline/checkpoints/goal_si60_policy.pt ...
+
+python dinowm_baseline/compare_runs.py runs/eval/policy_only_noise0.3 runs/eval/policy_only
 ```
 
-It mirrors `scripts/evaluate.py`: the same 900 episodes, one JSON per episode, `summary.json`
-at the end, resumable. `--planner` is one of
+Run each shard index from 0 to N-1 as its own process. Options:
 
-- `cem`: your CEM on DINO-WM, proposals from `checkpoints/policy.pt`
-- `policy_only`: `checkpoints/policy.pt` alone, through the same code
-- `base_policy`, `base_cem`: the same two with
-  `--policy dinowm_baseline/checkpoints/base_fm_policy.pt` instead
+- `--planner`: `policy_only`; `rank` (best of 16 samples; `rank64` of 64, `rank64+1` also keeps
+  the previous winner); `cem`, `sqp`, `sqp_tvlqr` (the repository's planners); `base_policy`,
+  `base_cem` (`policy_only` and `cem` with a plain policy from `--policy`).
+- `--world-model dinowm_baseline/checkpoints/dinowm_cls.pt` for DINO-WM. Without it the planners
+  use the Fourier model `checkpoints/wm.pt` (release `dino-fourier-dualview-91k`).
+  `sqp_tvlqr` needs the Fourier model; `sqp` on DINO-WM takes the Jacobian by forward-mode
+  differentiation and is too slow for the time limit.
+- `--policy`: a goal policy in place of `checkpoints/policy.pt` (or the plain policy for `base_*`).
+- `--noise S`: standard deviation of the noise the goal policy's samples start from (1 as in
+  `DFPolicy.sample`); all planners except `base_*`.
+- `--execute K` (`policy_only`): run the first K blocks of each sample (1 as in `configs/policy.yaml`).
+- `--limit N` (first N episodes only), `--timing` (split `agent_s` into encoder, policy, planner).
 
-`sqp` and `sqp_tvlqr` are not available: they need the Fourier model's closed-form derivatives.
+Results go to `<out>/<planner>[_noiseS][_executeK]/seed*/scene*.json`. Of this repository's
+assets, `checkpoints/policy.pt`, `count.pt`, `goals.npz` and (planners on the Fourier model)
+`wm.pt` are read. Tested with the course repository at 9540172, this repository at 3b49a47,
+Python 3.11, torch 2.15, transformers 5.24.1, stable-worldmodel 0.1.1.
 
-Of this repository's assets only `checkpoints/policy.pt`, `count.pt` and `goals.npz` are read.
-Three things differ from `scripts/evaluate.py`, because we do not have `encoder.pt`,
-`goal_latents.pt` or `wm.pt`:
+## Results
 
-- **Encoder**: your `FrozenDinoMultiImageFeatures` with the public `facebook/dinov2-small`
-  weights (fetched from Hugging Face on first use). On 551,654 frames its latents match your
-  cache: lowest cosine 0.999995.
-- **Goal latents**: the goal frames are encoded when an episode starts.
-- **World model**: `pipeline_agent.DinoWM`. Unlike the Fourier model it conditions on the two
-  previous frames, so the agent calls `fm.reset()` per episode and `fm.record(z, action)` after
-  every step. To use it inside your own controller, set `agent.fm = DinoWM(path)` and add those
-  two calls (see `PlannerAgent`).
+All on the 900 benchmark episodes or their first 300, rendered with EGL. Boxes are the highest
+tower count in an episode (`max_placed`); success is the course evaluator's flag. Differences
+are paired over the same episodes, with 95% intervals.
 
-Tested with the course repository at 9540172, this repository at 3b49a47, Python 3.11,
-torch 2.15, transformers 5.24.1, stable-worldmodel 0.1.1.
+### Sampling noise of `policy.pt`, no planner
 
-## Our results
+| Noise | Episodes | Mean boxes | >=1 | >=2 | >=3 | 4 | Success |
+|---|---|---|---|---|---|---|---|
+| 1 (default) | 900 | 2.422 | 96.6% | 81.9% | 48.0% | 15.8% | 8.2% |
+| 0.7 | first 300 | 2.830 | 98.7% | 92.3% | 63.3% | 28.7% | 20.7% |
+| 0.5 | 900 | 2.932 | 98.6% | 92.7% | 68.9% | 33.1% | 23.2% |
+| **0.3** | 900 | **3.024** | 99.3% | 93.2% | 72.3% | 37.6% | 28.4% |
+| 0 | first 300 | 2.920 | 100.0% | 88.0% | 68.0% | 36.0% | 27.0% |
 
-900 episodes (300 scenes x policy seeds 0, 2, 3), rendered with EGL.
+- Noise 0.3 against 1: +0.602 (0.520 to 0.683); against 0.5: +0.092 (0.016 to 0.169); against
+  SQP on the Fourier model at noise 1 (2.546): +0.479 (0.396 to 0.562). Seeds 0, 2, 3: 3.003,
+  3.017, 3.053.
+- 0.3 was picked on the first 300 episodes (0: 2.920, 0.3: 3.047, 0.5: 2.963, 0.7: 2.830). On
+  the other 600 episodes, not used for the choice, it scores 3.013.
+- At noise 0 the policy is deterministic: all three seeds play the same in every scene, so a
+  failed attempt is repeated the same way.
+- Why it helps, a guess not yet tested: the course demonstrations add noise to the scripted
+  actions and the policy learned that spread; grasps need precision (in 12 failed episodes of
+  `policy.pt` at noise 1 rerun with the simulator state logged, 10 of the 18 lost boxes were
+  never lifted: the hand closed next to the box).
 
-| Policy | Planner | World model | Mean peak boxes | >=1 | >=2 | >=3 | 4 | Success |
+### Planners at noise 0.3 (Fourier model)
+
+| Planner | Episodes | Mean boxes | >=1 | >=2 | >=3 | 4 | Success | Against no planner |
+|---|---|---|---|---|---|---|---|---|
+| None | first 300 | 3.047 | 99.7% | 92.3% | 75.3% | 37.3% | 28.7% | |
+| `rank` (16 samples) | first 300 | 2.897 | 99.7% | 91.3% | 66.3% | 32.3% | 22.3% | -0.150 (-0.287 to -0.017) |
+| CEM | first 300 | 3.020 | 100.0% | 95.3% | 71.0% | 35.7% | 26.3% | -0.027 (-0.143 to 0.087) |
+| SQP | first 300 | 3.037 | 99.3% | 94.7% | 72.7% | 37.0% | 27.3% | -0.010 (-0.137 to 0.110) |
+
+At noise 1 the same planners gain 0.09 to 0.12 over the policy alone. Lowering the noise raises
+CEM by 0.527 and SQP by 0.477 on these 300 episodes, so their score now comes from the policy.
+CEM and SQP on all 900 episodes are running.
+
+### Self-imitation
+
+| Policy | Noise | Episodes | Mean boxes | >=1 | >=2 | >=3 | 4 | Success |
+|---|---|---|---|---|---|---|---|---|
+| `goal_si30` | 1 | 900 | 2.452 | 95.8% | 81.6% | 50.7% | 17.2% | 10.7% |
+| `goal_si60` | 1 | 900 | 2.532 | 96.1% | 82.7% | 52.0% | 22.4% | 13.3% |
+| `goal_si60` | 0.5 | 900 | 2.874 | 97.1% | 90.6% | 66.8% | 33.0% | 23.8% |
+| `goal_si2` | 1 | first 300 | 2.430 | 94.7% | 79.0% | 52.3% | 17.0% | 12.7% |
+
+`goal_si60` gains 0.110 over `policy.pt` at noise 1 (0.022 to 0.196) but nothing at noise 0.5
+(-0.058, -0.140 to 0.024): the two do the same job. The second round (`goal_si2`) scores 0.107
+below `goal_si60` on the same 300 episodes. Running two blocks per sample (`--execute 2`,
+`goal_si60`, first 300) gives 2.430 against 2.537.
+
+### DINO-WM baseline (noise 1)
+
+| Policy | Planner | World model | Mean boxes | >=1 | >=2 | >=3 | 4 | Success |
 |---|---|---|---|---|---|---|---|---|
 | `base_fm_policy.pt` | None | - | 1.849 | 87.4% | 60.2% | 28.8% | 8.4% | 5.7% |
 | `base_fm_policy.pt` | CEM | `dinowm_cls.pt` | 1.917 | 89.0% | 63.0% | 29.9% | 9.8% | 4.7% |
 | `policy.pt` | None | - | 2.422 | 96.6% | 81.9% | 48.0% | 15.8% | 8.2% |
 | `policy.pt` | CEM | `dinowm_cls.pt` | 2.508 | 96.9% | 83.9% | 51.7% | 18.3% | 12.4% |
+| `policy.pt` | CEM | Fourier | 2.516 | 96.6% | 83.8% | 51.7% | 19.6% | 11.0% |
+| `policy.pt` | SQP | Fourier | 2.546 | 96.8% | 83.7% | 53.8% | 20.3% | 11.7% |
 
-SHA-256:
+More runs (`rank`, SQP + TVLQR, rendering) are in `scripts/README.md`.
+
+### Agent time
+
+Each agent alone on one RTX A6000, the first benchmark scene with seeds 0, 2, 3, at noise 1.
+The rules allow 3 times the course planner, 95.7 s per episode here. The noise does not change
+the compute; the noise-0.3 agents will be timed once the runs above finish.
+
+| Agent | World model | `agent_s` per episode | Times the course planner |
+|---|---|---|---|
+| Course planner (16 candidates) | Course JEPA | 31.9 s | 1.00 |
+| `policy.pt` alone | - | 15.3 s | 0.48 |
+| + `rank` (16 samples) | Fourier | 32.9 s | 1.03 |
+| + CEM | Fourier | 37.6 s | 1.18 |
+| + CEM | DINO-WM | 52.3 s | 1.64 |
+| + SQP | Fourier | 81.8 s | 2.56 |
+| + SQP | DINO-WM | 312.4 s | 9.79 |
+| + SQP + TVLQR | Fourier | 110.1 s | 3.45 |
+
+### To disclose
+
+The noise setting uses no extra data. The `goal_si*` policies were fine-tuned on rollouts on
+training-split scenes (none of the benchmark scenes); the simulator's tower count and contacts
+chose the training segments, while the policy still sees only camera latents and goal images.
+
+SHA-256 of the joined files:
 
 ```
 d2713ff717e16ae3a1b9fb368acb4b22ffbf5c21a79c357c7d4c762e7d43d817  dinowm_cls.pt
 a6b0b4c63b92aa2b18d7acbad20fcaa1a74001c9bf9dadb77222dbbaef2f6279  base_fm_policy.pt
+1d0d0bf530d660e53dd3169be2938af33ea71563bd465f232bdb7f7bbbe800aa  goal_si60_policy.pt
+bef70538f9dd1c3f54866d0b6ece08ea3803b332043c0bfb8d1fa2e78c422fe8  goal_si30_policy.pt
+99a7a934fecf591e1a7c35769b7aee199245c6e4b8e863650648df11a1d55581  goal_si2_policy.pt
 ```
