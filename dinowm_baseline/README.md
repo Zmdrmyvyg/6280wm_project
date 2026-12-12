@@ -6,7 +6,8 @@ Everything is in this folder; nothing else in the repository is changed. It exte
 **Main result:** `checkpoints/policy.pt` alone, with its flow-matching samples started from noise
 of standard deviation 0.3 instead of 1, reaches **3.024 mean boxes** over the 900 benchmark
 episodes (2.422 at 1). No retraining, no extra data, the same compute per decision. With the
-lower noise, the planners (`rank`, CEM, SQP on the Fourier model) no longer add anything.
+lower noise, the planners on the Fourier model no longer add anything: SQP reaches 3.032
+(+0.008 over the policy alone, 95% interval -0.058 to 0.076), CEM 2.972, `rank` less.
 
 | File | What it is |
 |---|---|
@@ -94,16 +95,17 @@ are paired over the same episodes, with 95% intervals.
 
 ### Planners at noise 0.3 (Fourier model)
 
-| Planner | Episodes | Mean boxes | >=1 | >=2 | >=3 | 4 | Success | Against no planner |
+| Planner | Episodes | Mean boxes | >=1 | >=2 | >=3 | 4 | Success | Against no planner, same episodes |
 |---|---|---|---|---|---|---|---|---|
-| None | first 300 | 3.047 | 99.7% | 92.3% | 75.3% | 37.3% | 28.7% | |
+| None | 900 | 3.024 | 99.3% | 93.2% | 72.3% | 37.6% | 28.4% | |
 | `rank` (16 samples) | first 300 | 2.897 | 99.7% | 91.3% | 66.3% | 32.3% | 22.3% | -0.150 (-0.287 to -0.017) |
-| CEM | first 300 | 3.020 | 100.0% | 95.3% | 71.0% | 35.7% | 26.3% | -0.027 (-0.143 to 0.087) |
-| SQP | first 300 | 3.037 | 99.3% | 94.7% | 72.7% | 37.0% | 27.3% | -0.010 (-0.137 to 0.110) |
+| CEM | 900 | 2.972 | 99.0% | 93.7% | 69.9% | 34.7% | 26.0% | -0.052 (-0.116 to 0.011) |
+| SQP | 900 | 3.032 | 99.2% | 94.8% | 72.7% | 36.6% | 27.1% | +0.008 (-0.058 to 0.076) |
 
 At noise 1 the same planners gain 0.09 to 0.12 over the policy alone. Lowering the noise raises
-CEM by 0.527 and SQP by 0.477 on these 300 episodes, so their score now comes from the policy.
-CEM and SQP on all 900 episodes are running.
+CEM by 0.457 and SQP by 0.487 (900 episodes), so their score now comes from the policy. SQP at
+noise 0.3 is the best entry that uses a world model (seeds 0, 2, 3: 3.053, 2.987, 3.057); it
+is 0.060 above CEM (-0.011 to 0.131).
 
 ### Self-imitation
 
@@ -134,20 +136,20 @@ More runs (`rank`, SQP + TVLQR, rendering) are in `scripts/README.md`.
 
 ### Agent time
 
-Each agent alone on one RTX A6000, the first benchmark scene with seeds 0, 2, 3, at noise 1.
-The rules allow 3 times the course planner, 95.7 s per episode here. The noise does not change
-the compute; the noise-0.3 agents will be timed once the runs above finish.
+Each agent alone on one RTX A6000, the first benchmark scene with seeds 0, 2, 3
+(`scripts/time_planners.sh`). The rules allow 3 times the course planner, 95.7 s per episode
+here; all noise-0.3 entries above are within it.
 
-| Agent | World model | `agent_s` per episode | Times the course planner |
-|---|---|---|---|
-| Course planner (16 candidates) | Course JEPA | 31.9 s | 1.00 |
-| `policy.pt` alone | - | 15.3 s | 0.48 |
-| + `rank` (16 samples) | Fourier | 32.9 s | 1.03 |
-| + CEM | Fourier | 37.6 s | 1.18 |
-| + CEM | DINO-WM | 52.3 s | 1.64 |
-| + SQP | Fourier | 81.8 s | 2.56 |
-| + SQP | DINO-WM | 312.4 s | 9.79 |
-| + SQP + TVLQR | Fourier | 110.1 s | 3.45 |
+| Agent | World model | `agent_s` per episode, noise 1 | Noise 0.3 | Times the course planner |
+|---|---|---|---|---|
+| Course planner (16 candidates) | Course JEPA | 31.9 s | | 1.00 |
+| `policy.pt` alone | - | 15.3 s | 13.0 s | 0.48, 0.41 |
+| + `rank` (16 samples) | Fourier | 32.9 s | | 1.03 |
+| + CEM | Fourier | 37.6 s | 34.9 s | 1.18, 1.09 |
+| + CEM | DINO-WM | 52.3 s | | 1.64 |
+| + SQP | Fourier | 81.8 s | 64.4 s | 2.56, 2.02 |
+| + SQP | DINO-WM | 312.4 s | | 9.79 |
+| + SQP + TVLQR | Fourier | 110.1 s | | 3.45 |
 
 ### To disclose
 
