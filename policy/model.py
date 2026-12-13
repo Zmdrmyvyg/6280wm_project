@@ -48,6 +48,6 @@ class GoalPolicy(nn.Module):
         return self.backbone.loss(self.conditioned_context(z,goal,remaining),actions,mask,generator)
 
     @torch.no_grad()
-    def sample(self,z,goal,remaining,horizon=None,n_steps=10,lag=0,generator=None):
+    def sample(self,z,goal,remaining,horizon=None,n_steps=10,lag=0,generator=None,noise=1.):
         return self.backbone.sample(self.conditioned_context(z,goal,remaining),
-            horizon,n_steps,lag,generator)
+            horizon,n_steps,lag,generator,noise)

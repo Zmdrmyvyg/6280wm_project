@@ -21,7 +21,9 @@ def planning_clock(observation,goal_count):
 
 
 class Agent(LatentPolicyAgent):
-    def __init__(self,policy_path,encoder_path,device='cuda'):
+    def __init__(self,policy_path,encoder_path,device='cuda',noise=1.):
+        """noise: standard deviation of the noise each sample starts from (training: 1)."""
+        self.noise=noise
         blob=torch.load(policy_path,map_location='cpu',weights_only=False)
         if blob['kind']!='goal_conditioned_fm':raise ValueError('Wrong policy architecture')
         self.info=blob['info']
@@ -64,7 +66,7 @@ class Agent(LatentPolicyAgent):
         context=[self.history[0]]*(self.policy.cfg.context-len(self.history))+self.history
         self.index,remaining=planning_clock(self.observation,len(self.goals))
         blocks=self.policy.sample(torch.stack(context)[None],self.goals[self.index][None],
-            torch.tensor([remaining],device=self.device),self.generate,self.n_steps,self.lag,self.generator)
+            torch.tensor([remaining],device=self.device),self.generate,self.n_steps,self.lag,self.generator,self.noise)
         raw=np.clip(blocks[0,:1].cpu().numpy()*self.a_std+self.a_mean,-1,1).reshape(5,25)
         self.observation+=1
         return raw.astype(np.float32)
