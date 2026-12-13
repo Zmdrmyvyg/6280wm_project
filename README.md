@@ -56,6 +56,23 @@ For independent allocated workers,use identical --shards N and different
 index. The official task/evaluation loop is vendored unchanged at the pinned
 course commit;original goals and seeds are preserved.
 
+### Submitted configuration, with the course's evaluate.py
+
+The goal policy alone, its samples started from Gaussian noise of standard deviation 0.3
+instead of 1 (`policy.agent.Agent(noise=0.3)`; nothing retrained). `scripts.evaluate_official`
+runs the course's Stage 5 `evaluate.py` with only the agent construction replaced and writes
+the course's JSON report for each sample seed:
+
+```bash
+export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
+python -m scripts.evaluate_official checkpoints/policy.pt --kind goal --goals checkpoints/goals.npz \
+    --scenes 300 --sample-seeds 0 2 3 --configs '{"noise": 0.3}' --gpus 0 --workers 12 --out-dir runs/official
+```
+
+For other scenes, take the course's command, run `python -m scripts.evaluate_official` in
+place of `python -m assignment.training.planning.evaluate` with `checkpoints/policy.pt`, `--kind
+goal` and `--configs '{"noise": 0.3}'`; every other argument is passed on unchanged.
+
 Inputs are128x256uint8tiled front/side RGB;each view has384DCLS,concatenated768D.
 Policy uses3causal observations plus goal-current embedding and remaining time.
 Execute5native25Dcontrols/replan0.5s;each subgoal lasts8s without distance gate.

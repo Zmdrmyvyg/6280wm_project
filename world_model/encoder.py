@@ -24,12 +24,19 @@ class FrozenDinoMultiImageFeatures(nn.Module):
         with torch.autocast('cuda',enabled=False):
             images=tiled.permute(0,3,1,2).float()/255;front,side=images.chunk(2,dim=-1)
             return self.obs_encoder(dict(front_rgb=front,side_rgb=side))
+# transformers>=5 names of the DINOv2 attention weights that encoder.pt stores under 4.x names
+RENAMED={'.attention.attention.query.':'.attention.q_proj.','.attention.attention.key.':'.attention.k_proj.',
+    '.attention.attention.value.':'.attention.v_proj.','.attention.output.dense.':'.attention.o_proj.'}
+def current_names(state,model):
+    if any('.attention.attention.' in k for k in model.state_dict()):return state
+    for old,new in RENAMED.items():state={k.replace(old,new):v for k,v in state.items()}
+    return state
 class FrozenVisual(nn.Module):
     def __init__(self,path,device='cuda'):
         super().__init__()
         blob=torch.load(path,map_location='cpu',weights_only=False)
         assert blob['config']['kind']=='dino_frozen_multi_image'
         self.visual=nn.Module();self.visual.backbone=FrozenDinoMultiImageFeatures()
-        self.visual.backbone.load_state_dict(blob['visual_state_dict'],strict=True)
+        self.visual.backbone.load_state_dict(current_names(blob['visual_state_dict'],self.visual.backbone),strict=True)
         self.dim=blob['config']['latent_dim'];self.to(device).eval().requires_grad_(False)
     def encode(self,x):return self.visual.backbone(x.flatten(0,1)).reshape(x.shape[0],x.shape[1],self.dim)
