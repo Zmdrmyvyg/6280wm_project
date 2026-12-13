@@ -58,26 +58,36 @@ course commit;original goals and seeds are preserved.
 
 ### Submitted configuration, with the course's evaluate.py
 
-The goal policy alone, its samples started from Gaussian noise of standard deviation 0.3
-instead of 1 (`policy.agent.Agent(noise=0.3)`; nothing retrained). `scripts.evaluate_official`
-runs the course's Stage 5 `evaluate.py` with only the agent construction replaced and writes
-the course's JSON report for each sample seed:
+SQP on the Fourier world model around the goal policy, every policy sample started from
+Gaussian noise of standard deviation 0.3 instead of 1 (`planner.controller.Agent(variant='sqp',
+noise=0.3)`; nothing retrained). The world model is `checkpoints/wm.pt` of release
+`dino-fourier-dualview-91k` (the manifest's `wm.pt` adapted further, to step 91,000; SHA-256
+`1f50e3c62948f44e2ed5259d7a947cd542a9f764002b05d9e5efd826f37229ac`); the goal frames are
+encoded when an episode starts. `scripts.evaluate_official` runs the course's Stage 5
+`evaluate.py` with only the agent construction replaced and writes the course's JSON report
+for each sample seed:
 
 ```bash
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
-python -m scripts.evaluate_official checkpoints/policy.pt --kind goal --goals checkpoints/goals.npz \
-    --scenes 300 --sample-seeds 0 2 3 --configs '{"noise": 0.3}' --gpus 0 --workers 12 --out-dir runs/official
+python -m scripts.evaluate_official checkpoints/policy.pt --world-model checkpoints/wm.pt --kind goal \
+    --goals checkpoints/goals.npz --scenes 300 --sample-seeds 0 2 3 \
+    --configs '{"planner": "sqp", "noise": 0.3}' --gpus 0 --workers 1 --out-dir runs/official
 ```
 
-For other scenes, take the course's command, run `python -m scripts.evaluate_official` in
-place of `python -m assignment.training.planning.evaluate` with `checkpoints/policy.pt`, `--kind
-goal` and `--configs '{"noise": 0.3}'`; every other argument is passed on unchanged.
+One worker per GPU (`--gpus 0,1 --workers 2` for two): one SQP episode keeps a GPU busy, and
+the reports' `agent_s` grows with every other worker sharing it. For other scenes, take the
+course's command, run `python -m scripts.evaluate_official` in place of `python -m
+assignment.training.planning.evaluate` with `checkpoints/policy.pt`, `--world-model
+checkpoints/wm.pt`, `--kind goal` and `--configs '{"planner": "sqp", "noise": 0.3}'`; every
+other argument is passed on unchanged. Without `--world-model` and with `--configs '{"noise":
+0.3}'` it runs the goal policy alone.
 
-Result at a4e5bbe (2026-12-13; reports in `results/official/`): `mean_max_placed` 3.003, 3.017
-and 3.053 for sample seeds 0, 2 and 3, average **3.024** (baselines 1.27 and 1.41). Alone on one
-RTX A6000 the agent takes 13.0 s per episode, 0.41 times the course planner's 31.9 s on the same
-GPU; the reports' `agent_s` (57.7 s) was measured with 24 episodes sharing two GPUs. How the
-noise was chosen, and what else was tried: `dinowm_baseline/README.md`.
+The goal policy alone at noise 0.3, at a4e5bbe (2026-12-13; reports in `results/official/`):
+`mean_max_placed` 3.003, 3.017 and 3.053 for sample seeds 0, 2 and 3, average **3.024**
+(baselines 1.27 and 1.41). Alone on one RTX A6000 it takes 13.0 s per episode, 0.41 times the
+course planner's 31.9 s on the same GPU; the reports' `agent_s` (57.7 s) was measured with 24
+episodes sharing two GPUs. How the noise was chosen, and what else was tried:
+`dinowm_baseline/README.md`.
 
 Inputs are128x256uint8tiled front/side RGB;each view has384DCLS,concatenated768D.
 Policy uses3causal observations plus goal-current embedding and remaining time.
