@@ -59,8 +59,9 @@ def _runtime(agent, repo, device):
     agent.reset(seed=0)
 
 
-def scaled_sample(net, scale, z, steps=None, n_steps=10, lag=0, generator=None):
-    """Her DFPolicy.sample, starting from noise of standard deviation `scale` instead of 1."""
+def scaled_sample(net, scale, z, steps=None, n_steps=10, lag=0, generator=None, plain=None, guidance=1.):
+    """Her DFPolicy.sample, starting from noise of standard deviation `scale` instead of 1. With
+    `plain` (the context without the goal) the velocity is plain + guidance*(with goal - plain)."""
     h = steps or net.cfg.horizon
     x = scale*torch.randn(len(z), h, net.cfg.action_dim, device=z.device, generator=generator)
     offset = torch.arange(h, device=z.device)*lag
@@ -70,6 +71,9 @@ def scaled_sample(net, scale, z, steps=None, n_steps=10, lag=0, generator=None):
         if not (t_now > t_next).any():
             continue
         v = net(z, x, t_now.expand(len(z), h)).float()
+        if plain is not None:
+            u = net(plain, x, t_now.expand(len(z), h)).float()
+            v = u+guidance*(v-u)
         x = x+(t_next-t_now)[None, :, None]*v
     return x
 
@@ -78,9 +82,14 @@ class PolicyAgent(HerPolicyAgent):
     """Her policy-only agent; __init__ repeats hers except for where the encoder comes from.
     `path` is a goal policy in the format of her checkpoints/policy.pt (default: that file).
     `noise` scales the noise the samples start from; with `execute` > 1 the first `execute`
-    blocks of each sample are run before the next (hers: 1, 1)."""
+    blocks of each sample are run before the next (hers: 1, 1). `steps`: Euler steps per sample
+    (hers 10). `guidance` > 1 strengthens the goal: her goal adapter adds a residual to the
+    context, and the velocity without it is extrapolated towards the one with it. `smooth` > 1
+    executes the mean of the blocks the last `smooth` samples planned for this step."""
 
-    def __init__(self, repo, device='cuda', path=None, noise=1., execute=1):
+    def __init__(self, repo, device='cuda', path=None, noise=1., execute=1, steps=None, guidance=1., smooth=1):
+        if execute > 1 and smooth > 1:
+            raise ValueError('execute and smooth do not combine')
         blob = torch.load(path or Path(repo)/'checkpoints/policy.pt', map_location='cpu', weights_only=True)
         if blob['kind'] != 'goal_conditioned_fm':
             raise ValueError('Wrong policy architecture')
@@ -89,20 +98,37 @@ class PolicyAgent(HerPolicyAgent):
         self.policy.load_state_dict(blob['state_dict'], strict=True)
         self.policy.eval().requires_grad_(False)
         _runtime(self, repo, device)
-        self.blocks = execute
-        if noise != 1:
-            backbone = self.policy.backbone
-            backbone.sample = lambda *a, **k: scaled_sample(backbone, noise, *a, **k)
-        if execute > 1:
-            sample = self.policy.sample
+        self.blocks, self.smooth, self.noise = execute, smooth, noise  # her step passes noise on
+        self.n_steps = steps or self.n_steps
+        policy, backbone = self.policy, self.policy.backbone
+        if guidance != 1:
+            def guided(z, goal, remaining, horizon=None, n_steps=10, lag=0, generator=None, noise=1.):
+                return scaled_sample(backbone, noise, policy.conditioned_context(z, goal, remaining),
+                                     horizon, n_steps, lag, generator, z, guidance)
+            policy.sample = guided
+        elif noise != 1:  # her planners' samples do not pass noise on: fix it on the backbone
+            sample = backbone.sample
+            backbone.sample = lambda z, steps=None, n_steps=10, lag=0, generator=None, noise=None: sample(
+                z, steps, n_steps, lag, generator, self.noise)
+        if execute > 1 or smooth > 1:
+            sample = policy.sample
 
             def kept(*args, **kwargs):  # her step uses the first block only; keep the sample
                 self.sampled = sample(*args, **kwargs)
                 return self.sampled
-            self.policy.sample = kept
+            policy.sample = kept
+
+    def reset(self, *args, **kwargs):
+        self.recent = []  # smooth: the last samples, newest first
+        return super().reset(*args, **kwargs)
 
     @torch.no_grad()
     def step(self, frame):
+        if self.smooth > 1:
+            super().step(frame)
+            self.recent = ([self.sampled[0]]+self.recent)[:self.smooth]
+            block = torch.stack([s[i] for i, s in enumerate(self.recent)]).mean(0).cpu().numpy()
+            return np.clip(block*self.a_std+self.a_mean, -1, 1).reshape(5, 25).astype(np.float32)
         if self.blocks == 1:
             return super().step(frame)
         if not self.queue:

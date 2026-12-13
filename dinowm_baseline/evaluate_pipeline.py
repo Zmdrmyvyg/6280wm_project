@@ -72,6 +72,10 @@ def main():
     p.add_argument('--noise', type=float, default=1., help='Her goal policy (all planners but base_*): standard '
                                                          'deviation of the noise its samples start from (hers 1)')
     p.add_argument('--execute', type=int, default=1, help='policy_only: blocks of each sample run (hers 1)')
+    p.add_argument('--steps', type=int, help='policy_only: Euler steps per sample (hers 10)')
+    p.add_argument('--guidance', type=float, default=1., help='policy_only: goal guidance weight (1: none)')
+    p.add_argument('--smooth', type=int, default=1,
+                   help='policy_only: run the mean of the blocks the last N samples planned for each step')
     p.add_argument('--timing', action='store_true',
                    help="Also record encode_s and policy_s, the parts of each episode's agent_s spent in "
                         'the encoder and in policy sampling; the rest is the planner. Run alone on the GPU')
@@ -93,10 +97,14 @@ def main():
     base, variant = kind.startswith('base_'), 'rank' if rank else kind.removeprefix('base_')
     plans = variant in ('rank', 'cem', 'sqp', 'sqp_tvlqr')  # PlannerAgent variants
     options = dict(candidates=int(rank[1] or 16), keep=bool(rank[2])) if rank else {}
-    if args.execute != 1 and kind != 'policy_only' or args.noise != 1 and kind.startswith('base_'):
-        p.error('--execute is for policy_only, --noise for her goal policy')
+    alone = (args.execute, args.steps, args.guidance, args.smooth) != (1, None, 1., 1)
+    if alone and kind != 'policy_only' or args.noise != 1 and kind.startswith('base_'):
+        p.error('--execute, --steps, --guidance and --smooth are for policy_only, --noise for her goal policy')
     name = (kind+(f'_noise{args.noise:g}' if args.noise != 1 else '')
-            +(f'_execute{args.execute}' if args.execute != 1 else ''))  # the results folder
+            +(f'_execute{args.execute}' if args.execute != 1 else '')
+            +(f'_steps{args.steps}' if args.steps else '')
+            +(f'_guidance{args.guidance:g}' if args.guidance != 1 else '')
+            +(f'_smooth{args.smooth}' if args.smooth != 1 else ''))  # the results folder
     policy = args.policy or args.pipeline/'checkpoints/policy.pt'
     torch.set_num_threads(2)
     with np.load(args.goals) as goals:
@@ -106,7 +114,8 @@ def main():
     model = (PlannerAgent(args.pipeline, variant, args.world_model, args.device, policy if base else None,
                           goal_policy=None if base else args.policy, noise=args.noise, **options) if plans
              else BasePolicyAgent(args.pipeline, policy, args.device) if base
-             else PolicyAgent(args.pipeline, args.device, args.policy, args.noise, args.execute))
+             else PolicyAgent(args.pipeline, args.device, args.policy, args.noise, args.execute, args.steps,
+                              args.guidance, args.smooth))
     official.make_agent = lambda *a, **k: model
     clock = time_parts(model) if args.timing else {}
     for task, (scene, seed) in enumerate(tasks):

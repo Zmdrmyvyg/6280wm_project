@@ -16,6 +16,8 @@
 #   PLANNER=policy_only NOISE=0.5 ...    # her goal policy's samples start from noise of std 0.5, also with
 #                                        # rank/cem/sqp (results in policy_only_noise0.5/, cem_noise0.5/, ...)
 #   PLANNER=policy_only EXECUTE=2 ...    # run 2 blocks of each sample (results in policy_only_execute2/)
+#   PLANNER=policy_only STEPS=20 ...     # also GUIDANCE=1.5 (goal guidance), SMOOTH=3 (mean of the last
+#                                        # 3 samples' blocks for each step); results in policy_only_steps20/, ...
 set -uo pipefail
 P=$HOME/Projects/cis6280_dinowm_baseline
 D=$P/data
@@ -26,7 +28,10 @@ GOAL=${GOAL:-}            # the other planners: goal policy data/ckpt/$GOAL/poli
 LIMIT=${LIMIT:-}
 NOISE=${NOISE:-}          # policy_only, as written in the folder name (0.5, not .5)
 EXECUTE=${EXECUTE:-}
-RUN=$PLANNER${NOISE:+_noise$NOISE}${EXECUTE:+_execute$EXECUTE}
+STEPS=${STEPS:-}
+GUIDANCE=${GUIDANCE:-}    # as written in the folder name, like NOISE
+SMOOTH=${SMOOTH:-}
+RUN=$PLANNER${NOISE:+_noise$NOISE}${EXECUTE:+_execute$EXECUTE}${STEPS:+_steps$STEPS}${GUIDANCE:+_guidance$GUIDANCE}${SMOOTH:+_smooth$SMOOTH}
 WORKERS=${WORKERS:-16}
 GL=${GL:-egl}             # renderer: egl (as the course data and evaluator) or osmesa
 read -ra GPUS <<< "${GPUS:-1}"
@@ -52,6 +57,7 @@ for i in $(seq 0 $((WORKERS-1))); do
   MUJOCO_GL=$GL PYOPENGL_PLATFORM=$GL MUJOCO_EGL_DEVICE_ID=$gpu CUDA_VISIBLE_DEVICES=$gpu HF_HOME=$D/hf \
     "$D/venv/bin/python" -m dinowm_baseline.evaluate_pipeline --planner "$PLANNER" \
     "${WM[@]}" "${POL[@]}" ${LIMIT:+--limit "$LIMIT"} ${NOISE:+--noise "$NOISE"} ${EXECUTE:+--execute "$EXECUTE"} \
+    ${STEPS:+--steps "$STEPS"} ${GUIDANCE:+--guidance "$GUIDANCE"} ${SMOOTH:+--smooth "$SMOOTH"} \
     --pipeline "$P/6280wm_project" --goals "$D/ckpt/goals/goals.npz" \
     --out "$OUT" --shards "$WORKERS" --shard-index "$i" > "$OUT/logs/$RUN.$i.log" 2>&1 &
 done
