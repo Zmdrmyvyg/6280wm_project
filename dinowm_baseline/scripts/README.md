@@ -1,9 +1,8 @@
 # DINO-WM baselines for the CIS 6280 stacking project
 
-> Our server workflow and full experiment log, copied as it is on the server (2026-12-11).
+> Our server workflow and full experiment log, copied as it is on the server (2026-12-13).
 > The scripts in this folder expect the server layout described below, with `dinowm_baseline/`
-> inside the course repository. The sampling-noise results are not in this log yet; they are
-> in `../README.md`.
+> inside the course repository. A summary of the results is in `../README.md`.
 
 Two baselines. The first is the one compared with the teammate's system; the second came
 earlier and is kept as a reference.
@@ -279,6 +278,33 @@ planners on her Fourier model at the agent time of the policy alone: 0.017 above
 to 0.102) and 0.013 below SQP (-0.094 to 0.068). The gain is mostly in the last box (4 boxes
 in 22.4% of the episodes against 15.8%). Extra data to disclose: the 1,000 rollouts on
 training scenes.
+
+Narrower sampling noise (2026-12-11/12, `NOISE=0.3`, nothing retrained). Her goal policy's
+flow-matching samples start from Gaussian noise of standard deviation 1; started from 0.3
+(`DFPolicy.sample`'s `noise` option, commit a4e5bbe) her policy alone reaches 3.024 boxes over the 900 episodes
+(seeds 0, 2, 3: 3.003, 3.017, 3.053; 4 boxes in 37.6%, official successes 28.4%): 0.602 above
+her policy at noise 1 (95% CI 0.520 to 0.683) and 0.479 above her SQP (0.396 to 0.561). On the
+first 300 episodes, by noise: 0: 2.920, 0.2: 2.987, 0.3: 3.047, 0.4: 2.923, 0.5: 2.963, 0.7:
+2.830, 1: 2.440. Between 0 and 0.5 the differences are about the spread of 300 episodes, and
+0.3, picked as the best of these on the same episodes, is likely a little high there. At noise
+0.3 her planners on her Fourier model add nothing to the policy alone (900 episodes, paired):
+CEM 2.972 (-0.052, -0.116 to 0.011), SQP 3.032 (+0.008, -0.058 to 0.076), SQP + TVLQR 3.022
+(-0.002, -0.068 to 0.066; 893 of 900 episodes end as under SQP); `rank` on the first 300 is
+0.150 below (-0.287 to -0.017). Agent time alone on GPU 1 as above: policy 13.0 s (0.41 of the
+course planner), CEM 34.9 s (1.09), SQP 64.4 s (2.02), SQP + TVLQR 86.2 s (2.70, so within the
+limit at this noise). Other sampling changes at noise 0.3, first 300 episodes against 3.047:
+20 Euler steps (`STEPS=20`) 2.937 (-0.110, -0.243 to 0.020), goal guidance 1.5 (`GUIDANCE=1.5`)
+2.993 (-0.053, -0.187 to 0.077), each step the mean of the blocks the last 3 samples planned
+for it (`SMOOTH=3`) 3.050 (+0.003, -0.133 to 0.133; 4 boxes in 43.0% against 37.3%, 3 or
+more in 5.0 points fewer).
+
+The course's `evaluate.py` (2026-12-13): `6280wm_project/scripts/evaluate_official.py` at commit
+a4e5bbe runs the course's Stage 5 evaluator unchanged except for the agent (her goal policy
+alone, `--configs '{"noise": 0.3}'`; `data/logs/.official_run.sh`, 46 minutes with 24 workers on
+both GPUs). Its reports, in `data/eval_official/`: `mean_max_placed` 3.003, 3.017 and 3.053 for
+sample seeds 0, 2 and 3, average 3.024, with the same `max_placed` as the run above in all 900
+episodes (896 identical in every field). Their `agent_s` (57.7 s) is with 24 episodes sharing
+the GPUs.
 
 Training (`train_cls.py`): the course's train split, validation on its val split; latents and
 actions z-scored with the statistics in her `policy.pt`; predictor and optimizer as in

@@ -73,6 +73,12 @@ For other scenes, take the course's command, run `python -m scripts.evaluate_off
 place of `python -m assignment.training.planning.evaluate` with `checkpoints/policy.pt`, `--kind
 goal` and `--configs '{"noise": 0.3}'`; every other argument is passed on unchanged.
 
+Result at a4e5bbe (2026-12-13; reports in `results/official/`): `mean_max_placed` 3.003, 3.017
+and 3.053 for sample seeds 0, 2 and 3, average **3.024** (baselines 1.27 and 1.41). Alone on one
+RTX A6000 the agent takes 13.0 s per episode, 0.41 times the course planner's 31.9 s on the same
+GPU; the reports' `agent_s` (57.7 s) was measured with 24 episodes sharing two GPUs. How the
+noise was chosen, and what else was tried: `dinowm_baseline/README.md`.
+
 Inputs are128x256uint8tiled front/side RGB;each view has384DCLS,concatenated768D.
 Policy uses3causal observations plus goal-current embedding and remaining time.
 Execute5native25Dcontrols/replan0.5s;each subgoal lasts8s without distance gate.
