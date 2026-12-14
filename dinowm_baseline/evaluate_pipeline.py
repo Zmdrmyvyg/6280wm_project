@@ -56,7 +56,7 @@ def time_parts(model):
     return clock
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--planner', required=True,
                    help='midpoint, timed, clean_prefix, antithetic, antithetic_feedback, policy_only, '
@@ -85,7 +85,9 @@ def main():
     p.add_argument('--timing', action='store_true',
                    help="Also record encode_s and policy_s, the parts of each episode's agent_s spent in "
                         'the encoder and in policy sampling; the rest is the planner. Run alone on the GPU')
-    args = p.parse_args()
+    args = p.parse_args(argv)
+    if not 0 <= args.shard_index < args.shards:
+        p.error('use --shards N and an index from 0 to N-1')
 
     # Keep the simulator from PYTHONPATH ahead of the pipeline checkout.
     sys.path.append(str(args.pipeline.resolve()))
@@ -94,7 +96,8 @@ def main():
     from assignment.training.planning import evaluate as official
     from common.config import load_config
     from dinowm_baseline.pipeline_agent import BasePolicyAgent, PlannerAgent, PolicyAgent
-    from dinowm_baseline.transfer_planner import TransferPlanner, VARIANTS, validate_budget
+    from dinowm_baseline.transfer_config import VARIANTS, validate_budget
+    from dinowm_baseline.transfer_planner import TransferPlanner
 
     cfg, kind = load_config('evaluation'), args.planner
     if args.cache_antithetic and kind != 'antithetic':
@@ -121,6 +124,10 @@ def main():
             +(f'_execute{args.execute}' if args.execute != 1 else ''))  # the results folder
     if kind in VARIANTS and candidates != 32:
         name += f'_n{candidates}'
+    if args.cache_antithetic:
+        name += '_cached'
+    if args.draw_seed is not None:
+        name += f'_draw{args.draw_seed}'
     policy = args.policy or args.pipeline/'checkpoints/policy.pt'
     torch.set_num_threads(2)
     with np.load(args.goals) as goals:
@@ -173,7 +180,9 @@ def main():
         print(json.dumps(row), flush=True)
     rows = [json.loads(q.read_text()) for q in (args.out/name).glob('seed*/scene*.json')]
     done = {(r['scene_seed'], r['policy_seed']) for r in rows}
-    if done == set(tasks) and not args.limit:
+    if len(rows) != len(done):
+        raise ValueError('Duplicate scene and seed in evaluation output')
+    if done == set(tasks) and args.limit is None:
         result = dict(episodes=len(rows), mean_peak_boxes=sum(r['max_placed'] for r in rows)/len(rows),
                       **{f'at_least{k}': sum(r['max_placed'] >= k for r in rows) for k in (1, 2, 3, 4)},
                       official_successes=sum(bool(r['success']) for r in rows),
