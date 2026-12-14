@@ -1,0 +1,368 @@
+{
+  "goal_execute2": {
+    "module": "trajectory",
+    "class": "GoalPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 2,
+      "tau": 0.25
+    },
+    "description": "Execute two blocks between baseline replans."
+  },
+  "goal_horizon8": {
+    "module": "trajectory",
+    "class": "GoalPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 8,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Score the baseline at an eight-block horizon."
+  },
+  "goal_tau035": {
+    "module": "trajectory",
+    "class": "GoalPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.35
+    },
+    "description": "Advance the baseline goal at a gap fraction of 0.35."
+  },
+  "goal_tau050": {
+    "module": "trajectory",
+    "class": "GoalPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.5
+    },
+    "description": "Advance the baseline goal at a gap fraction of 0.50."
+  },
+  "goal_denoise20": {
+    "module": "trajectory",
+    "class": "GoalPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "n_steps": 20
+    },
+    "description": "Use 20 denoising steps in the baseline."
+  },
+  "trajectory": {
+    "module": "trajectory",
+    "class": "TrajectoryPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "scoring": "trajectory"
+    },
+    "description": "Average terminal distance and closest approach."
+  },
+  "ordered": {
+    "module": "trajectory",
+    "class": "TrajectoryPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "scoring": "ordered"
+    },
+    "description": "Reward ordered visits to the active and next goals."
+  },
+  "clip": {
+    "module": "trajectory",
+    "class": "TrajectoryPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "clip_rollout": true
+    },
+    "description": "Clip imagined actions to the execution bounds."
+  },
+  "path_score": {
+    "module": "path_score",
+    "class": "PathScorePlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Credit endpoints near the next reference segment."
+  },
+  "metric": {
+    "module": "metric",
+    "class": "MetricPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "weight_power": 1.0
+    },
+    "description": "Reweight squared errors by inverse latent scale."
+  },
+  "metric_power2": {
+    "module": "metric",
+    "class": "MetricPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "weight_power": 2.0
+    },
+    "description": "Reweight squared errors by inverse latent variance."
+  },
+  "reference": {
+    "module": "reference",
+    "class": "ReferencePlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Use relative distance to the next reference to confirm progress."
+  },
+  "metric_reference": {
+    "module": "metric_reference",
+    "class": "MetricReferencePlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Combine latent weighting with relative goal advancement."
+  },
+  "recovery": {
+    "module": "recovery",
+    "class": "RecoveryPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Retarget a confirmed closer reference after a stall."
+  },
+  "stagnation": {
+    "module": "stagnation",
+    "class": "StagnationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25
+    },
+    "description": "Relax the arrival threshold when visual progress stalls."
+  },
+  "refinement": {
+    "module": "refinement",
+    "class": "RefinementPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "refinement_candidates": 8
+    },
+    "description": "Rescore eight smooth perturbations of promising plans."
+  },
+  "continuation": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15
+    },
+    "description": "Rescore the shifted winner for up to 15 replans."
+  },
+  "continuation_short": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 4
+    },
+    "description": "Limit reuse to four consecutive replans."
+  },
+  "continuation_medium": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 8
+    },
+    "description": "Limit reuse to eight consecutive replans."
+  },
+  "continuation_confirmed": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "goal_confirmation": 2
+    },
+    "description": "Require two consecutive goal arrivals before advancing."
+  },
+  "continuation_tight": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.15,
+      "max_reuse": 15
+    },
+    "description": "Tighten the relative arrival threshold to 0.15."
+  },
+  "continuation_clip": {
+    "module": "continuation",
+    "class": "ContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "clip_rollout": true
+    },
+    "description": "Clip actions inside imagined continuation rollouts."
+  },
+  "reference_continuation": {
+    "module": "reference_continuation",
+    "class": "ReferenceContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15
+    },
+    "description": "Use relative advancement with up to 15 consecutive reuses."
+  },
+  "reference_continuation_short": {
+    "module": "reference_continuation",
+    "class": "ReferenceContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 4
+    },
+    "description": "Use relative advancement with up to four consecutive reuses."
+  },
+  "metric_continuation": {
+    "module": "metric_continuation",
+    "class": "MetricContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "weight_power": 1.0
+    },
+    "description": "Rescore the shifted winner using weighted latent error."
+  },
+  "residual_continuation": {
+    "module": "residual_continuation",
+    "class": "ResidualContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 4
+    },
+    "description": "Reject a shifted winner after high forecast error."
+  },
+  "bank_continuation": {
+    "module": "bank_continuation",
+    "class": "BankContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "bank_size": 4,
+      "max_plan_age": 15,
+      "diversity_rms": 0.15
+    },
+    "description": "Keep up to four diverse, age-limited plan suffixes."
+  },
+  "stall_continuation": {
+    "module": "stall_continuation",
+    "class": "StallContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "stall_window": 8,
+      "cooldown_blocks": 8,
+      "min_relative_progress": 0.05
+    },
+    "description": "Replace a stalled winner with the best fresh proposal."
+  },
+  "rgb_guard_continuation": {
+    "module": "rgb_guard_continuation",
+    "class": "RGBGuardContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "rgb_confirmation_frames": 2,
+      "rgb_layout_distance": 0.12,
+      "rgb_min_pixels": 20,
+      "rgb_min_area_ratio": 0.65,
+      "rgb_min_component_pixels": 4,
+      "rgb_max_occlusion": 0.35
+    },
+    "description": "Delay advancement on a persistent two-view color conflict."
+  },
+  "precision_continuation": {
+    "module": "precision_continuation",
+    "class": "PrecisionContinuationPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "generate": 16,
+      "execute": 1,
+      "tau": 0.25,
+      "max_reuse": 15,
+      "sample_precision": "bf16"
+    },
+    "description": "Use native CUDA BF16 policy sampling when supported."
+  }
+}
