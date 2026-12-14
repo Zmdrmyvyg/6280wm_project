@@ -1,8 +1,29 @@
 # 6280wm_project
 
-Selected CIS6280 dual-view stacking pipeline: **goal-conditioned Flow Matching
-policy + frozen generic DINOv2-small + exploration-adapted Fourier WM + SQP+TVLQR**.
-Original300scenes x policy seeds0/2/3=900episodes per controller.
+This branch evaluates a goal-conditioned flow-matching policy with a frozen DINOv2
+encoder and an exploration-adapted Fourier world model. A full run covers the 300
+course validation scenes with policy seeds 0, 2 and 3.
+
+## Planner experiments
+
+- [Report commands, model setup and timing definitions](docs/PLANNING.md)
+- [Goal-policy versions](dinowm_baseline/transfer_planner.py) of Midpoint, Timed,
+  CleanPrefix, Antithetic and Antithetic with feedback. Continuation uses the
+  existing [retained-plan ranker](dinowm_baseline/pipeline_agent.py).
+- [Frozen course planner catalog](course_planning/PLANNERS.md) and
+  [historical scores](course_planning/REPORT.md) from the separate course models.
+
+Run `python -m scripts.course_results` from this directory to recompute the
+frozen-model tables with NumPy and no GPU. To evaluate a planner with **the
+team's trained models** after setup, run
+
+```bash
+python -m scripts.evaluate --planner midpoint --num_candidate 32 --noise 0.3 --out runs/goal
+```
+
+For **the frozen course models**, change to `course_planning/` and follow its
+[setup instructions](course_planning/README.md#setup). This directory has a
+separate `scripts.evaluate` with the `--official` course JSON option.
 
 ## Layout
 
@@ -11,7 +32,7 @@ planner/       CEM,projected SQP,TVLQR feedback,analytic wrist derivatives
 world_model/   Fourier recurrence,DINO encoder,count head,replay trainer,exploration source
 policy/        goal adapter,FM transformer,sampler,agent,data and fine-tuning
 configs/       policy.yaml,world_model.yaml,planner.yaml,evaluation.yaml,exploration.yaml
-checkpoints/   SHA256 manifest;only the selected policy checkpoint is a release asset
+checkpoints/   Original 19k manifest and 91k Fourier release hashes
 scripts/       full benchmark runner,asset verification,asset download
 third_party/   pinned official simulator and minimal MIT MultiImageObsEncoder utilities
 provenance/    source mapping and exact historical training/collection sources
@@ -34,10 +55,11 @@ python -m scripts.setup_simulator
 Private checkpoint downloads require `gh auth login`, or manually download
 `policy.pt` from the private **best-2.370** release into `checkpoints/`.
 This is the selected goal-conditioned FM EMA60000 checkpoint.
-Only this policy weight is published. WM, encoder, count-head weights, goals and
-latent caches must be supplied separately at the paths in `configs/` before
-running inference. The asset manifest records their expected checksums.
-Raw datasets and evaluation results are not published.
+The download helper fetches only the policy. See the [91k setup](docs/PLANNING.md#goal-policy-versions)
+for the encoder, world model, count head and course goals. The original 19k
+configuration uses its matching latent cache. The 91k setup encodes the supplied
+goal frames when the cache is absent. Run `python -m scripts.verify_assets` to
+check the release files.
 
 ## Evaluate
 

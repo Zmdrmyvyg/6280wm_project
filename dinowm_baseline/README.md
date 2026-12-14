@@ -1,7 +1,7 @@
 # Goal-policy improvements, planner comparisons and the DINO-WM baseline
 
-Everything is in this folder; nothing else in the repository is changed. It extends branch
-`dinowm-baseline` (the DINO-WM world model and the plain flow-matching policy are the same files).
+This folder extends the `dinowm-baseline` branch. For the added goal-policy
+planner ports and the separate frozen-course study see [Planning experiments](../docs/PLANNING.md).
 
 **Main result:** `checkpoints/policy.pt` alone, with its flow-matching samples started from noise
 of standard deviation 0.3 instead of 1, reaches **3.024 mean boxes** over the 900 benchmark
