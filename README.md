@@ -1,5 +1,7 @@
 # CIS 6280 planning experiments
 
+**[Read the experiment report](REPORT.md)** · [Score versus compute](REPORT.md#score-versus-compute) · [Planner architecture](REPORT.md#planner-architecture) · [Results by design](REPORT.md#results-by-design)
+
 Choose a planner by name and evaluate it with the released [course policy, world model, goal images and simulator](https://github.com/GMLR-Penn/cis6280-final-project/tree/9540172640099ac764e3eeca52d09265dbb018fb/assignment/planning). This standalone branch covers planning experiments from the early Continuation study through the final 32-candidate comparisons. The team's goal-conditioned policy and Fourier world-model transfer runs live separately.
 
 **Midpoint had the highest mean peak in the frozen-policy comparison, 2.2822 boxes over 900 episodes.** The target was 2.5. Every full score below uses the same 300 validation scenes and policy seeds 0, 2 and 3. The metric averages the largest supported stack observed during each episode. Final stack size and terminal success are recorded separately.
