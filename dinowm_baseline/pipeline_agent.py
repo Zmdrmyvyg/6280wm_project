@@ -255,12 +255,10 @@ class PlannerAgent(HerPlanner):
         self.extra_generator = torch.Generator(device=self.device)
         self.search_generator = torch.Generator(device=self.device)
         self.diag_path = None
+        self.goal_cache = None
         self.reset()
 
     def reset(self, goal_frames=None, init_frame=None, seed=None):
-        if goal_frames is not None:
-            goals = HerPolicyAgent.encode(self, np.asarray(goal_frames))
-            self.goal_cache = {'scenes': {int(self.scene_seed): {'goals': goals}}}
         super().reset(goal_frames, init_frame, seed)
         self.kept, self.reused = None, 0
         if isinstance(self.fm, DinoWM):
