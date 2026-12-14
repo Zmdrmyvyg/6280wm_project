@@ -6,6 +6,8 @@ policy, Fourier latent dynamics as the world model, and planners (CEM, SQP, SQP+
 the wrist commands in the first block of the policy's plan. **Submitted configuration: SQP on the
 Fourier world model, with the policy sampled at noise 0.3** ([below](#submitted-configuration-with-the-courses-evaluatepy)).
 Every evaluation runs the course's 300 validation scenes x policy seeds 0/2/3 = 900 episodes.
+The [planner experiments](#planner-experiments) compare sampling planners, also with the course's
+frozen models.
 
 ## Layout
 
@@ -14,12 +16,14 @@ planner/       CEM,projected SQP,TVLQR feedback,analytic wrist derivatives
 world_model/   Fourier recurrence,DINO encoder,count head,replay trainer,exploration source
 policy/        goal adapter,FM transformer,sampler,agent,data and fine-tuning
 configs/       policy.yaml,world_model.yaml,planner.yaml,evaluation.yaml,exploration.yaml
-checkpoints/   SHA256 manifest;the weights are release assets (see Install)
+checkpoints/   original 19k manifest and 91k Fourier release hashes;the weights are release assets (see Install)
 scripts/       evaluate_official (the course's evaluate.py),benchmark runner,asset verification
 third_party/   pinned official simulator and minimal MIT MultiImageObsEncoder utilities
 provenance/    source mapping and exact historical training/collection sources
 results/       the course's JSON reports of the submitted configuration and the policy alone
-dinowm_baseline/  DINO-WM baseline,the report's evaluation pipeline,experiments,figures
+dinowm_baseline/  DINO-WM baseline,the report's evaluation pipeline,experiments,figures,planner ports
+course_planning/  planners on the course's frozen models,their presets and archived results
+docs/          TRAINING.md,PLANNING.md (planner experiments: commands,model setup,timing)
 ```
 
 ## Install
@@ -47,7 +51,8 @@ cp dataset/goals/scripted-val300-every80/goals.npz checkpoints/goals.npz
 `policy.pt` is the selected goal-conditioned policy (EMA weights at step 60,000) and `count.pt`
 its box-count head; `wm.pt` is the Fourier world model at step 91,000 and `encoder.pt` the
 DINOv2-small encoder (public weights, frozen). `scripts.evaluate_official` checks each of them
-against its SHA-256 before it runs. `goals.npz` is the course's file unchanged (SHA-256
+against its SHA-256 before it runs; `python -m scripts.evaluate_transfer` checks them for the
+planner experiments. `goals.npz` is the course's file unchanged (SHA-256
 `806baf20fe85e4e48a071e97625624ac704a4cb5c1b1a2a98f6384ab134fa965`). Raw datasets and latent
 caches are not published.
 
@@ -100,6 +105,27 @@ anchors residual search;CEM does not resample16complete policy trajectories here
 Optimize15first-block wrist coordinates;22finger controls remain unchanged.
 The2mm cumulative extra-command bound is not a physical displacement guarantee.
 
+## Planner experiments
+
+- [Report commands, model setup and timing definitions](docs/PLANNING.md)
+- [Goal-policy versions](dinowm_baseline/transfer_planner.py) of Midpoint, Timed,
+  CleanPrefix, Antithetic, Antithetic with feedback and Continuation. The
+  [transfer runner](scripts/evaluate_transfer.py) writes to its own folder.
+- [Frozen course planner catalog](course_planning/PLANNERS.md) and
+  [historical scores](course_planning/REPORT.md) from the separate course models.
+
+Run `python -m scripts.course_results` from this directory to recompute the
+frozen-model tables with NumPy and no GPU. To evaluate a planner with **the
+team's trained models** after the Install steps, run
+
+```bash
+python -m scripts.evaluate --planner midpoint --num_candidate 32 --noise 0.3 --out runs/goal
+```
+
+For **the frozen course models**, change to `course_planning/` and follow its
+[setup instructions](course_planning/README.md#setup). This directory has a
+separate `scripts.evaluate` with the `--official` course JSON option.
+
 ## Other planners, with the repository's runner
 
 ```bash
@@ -117,10 +143,12 @@ For independent allocated workers,use identical --shards N and different
 index. The official task/evaluation loop is vendored unchanged at the pinned
 course commit;original goals and seeds are preserved.
 
-This runner first checks every asset of `checkpoints/manifest.json`, which lists the world model
-before its last adaptation (step 19k) and a `goal_latents.pt` cache that is not published, so it
-does not run with the files of the Install section. The planner, noise and policy comparisons of
-our report were run with `dinowm_baseline/evaluate_pipeline.py` (see `dinowm_baseline/README.md`).
+These four commands first check every asset of `checkpoints/manifest.json`
+(`python -m scripts.verify_assets`), which lists the world model before its last adaptation (step
+19k) and a `goal_latents.pt` cache that is not published, so they do not run with the files of the
+Install section; the six planners of the planner experiments do. The planner, noise and policy
+comparisons of our report were run with `dinowm_baseline/evaluate_pipeline.py` (see
+[`dinowm_baseline/README.md`](dinowm_baseline/README.md#run)).
 
 ## Training and collection
 

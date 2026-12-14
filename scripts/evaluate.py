@@ -1,17 +1,50 @@
-"""Evaluate all300scenes x3seeds by default,with resumable per-case JSON."""
-import argparse,json,os,time
+"""Evaluate all 300 scenes x 3 seeds by default,with resumable per-case JSON."""
+import argparse,json,math,time
 from pathlib import Path
 from common.config import PROJECT_ROOT,load_config,add_course_path
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--planner',choices=['policy_only','cem','sqp','sqp_tvlqr'],default=None)
-    parser.add_argument('--out',type=Path,required=True)
-    parser.add_argument('--device',default=None)
-    parser.add_argument('--shards',type=int,default=1);parser.add_argument('--shard-index',type=int,default=0)
-    args=parser.parse_args();cfg=load_config('evaluation');kind=args.planner or load_config('planner')['default']
-    assert args.shards>0 and 0<=args.shard_index<args.shards
+from dinowm_baseline.transfer_config import VARIANTS, validate_budget
+
+
+def run_transfer(args, cfg, kind, parser):
+    from scripts import evaluate_transfer
+    args.num_candidate = 32 if args.num_candidate is None else args.num_candidate
+    args.noise = 0.3 if args.noise is None else args.noise
+    try:
+        validate_budget(kind, args.num_candidate)
+    except ValueError as error:
+        parser.error(str(error))
+    if not math.isfinite(args.noise) or args.noise < 0:
+        parser.error('noise must be finite and nonnegative')
+    if args.cache_antithetic and kind != 'antithetic':
+        parser.error('--cache-antithetic requires --planner antithetic')
+    return evaluate_transfer.run(args, cfg)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--planner', choices=('policy_only', 'cem', 'sqp', 'sqp_tvlqr', *VARIANTS))
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--device')
+    parser.add_argument('--shards', type=int, default=1)
+    parser.add_argument('--shard-index', type=int, default=0)
+    parser.add_argument('--num_candidate', '--num-candidate', type=int,
+                        help='Transferred planners only. Total trajectory slots including reuse (default 32).')
+    parser.add_argument('--noise', type=float,
+                        help='Transferred planners only. Initial noise standard deviation (default 0.3).')
+    parser.add_argument('--cache-antithetic', action='store_true',
+                        help='Use CUDA graph replay for the transferred Antithetic planner.')
+    args = parser.parse_args(argv)
+    cfg = load_config('evaluation')
+    kind = args.planner or load_config('planner')['default']
+    if not 0 <= args.shard_index < args.shards:
+        parser.error('use --shards N and an index from 0 to N-1')
     add_course_path()
+    if kind in VARIANTS:
+        return run_transfer(args, cfg, kind, parser)
+    if args.num_candidate is not None or args.noise is not None or args.cache_antithetic:
+        parser.error('transfer options require a transferred planner')
+
     import numpy as np
     import torch
     from scripts.verify_assets import verify

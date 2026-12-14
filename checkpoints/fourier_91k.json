@@ -1,0 +1,8 @@
+{
+  "version": "dino-fourier-dualview-91k",
+  "world_model_selected_step": 91000,
+  "wm.pt": {
+    "sha256": "1f50e3c62948f44e2ed5259d7a947cd542a9f764002b05d9e5efd826f37229ac",
+    "bytes": 218163291
+  }
+}

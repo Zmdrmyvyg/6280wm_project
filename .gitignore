@@ -9,3 +9,6 @@ checkpoints/*.pt
 checkpoints/*.npz
 *.tar
 *.zip
+
+# Course meshes downloaded locally by scripts.setup_simulator
+/third_party/course/assets/sharpa/

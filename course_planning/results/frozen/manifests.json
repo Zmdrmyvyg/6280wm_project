@@ -1,0 +1,2187 @@
+{
+  "course_commit": "9540172640099ac764e3eeca52d09265dbb018fb",
+  "task": {
+    "target_count": 4,
+    "horizon": 1795,
+    "terminate_on_ground": false
+  },
+  "resolution": 128,
+  "assets_sha256": {
+    "policy": "8e1e0cea81ab55d0b2223ea28fa70c429227522f2543b98c43f3ae05048788f3",
+    "world_model": "26590118c9cb38e6af88248a3379c6622c89160d605d68e7d48f586527e821aa",
+    "goals": "806baf20fe85e4e48a071e97625624ac704a4cb5c1b1a2a98f6384ab134fa965",
+    "simulator_assets": "949f761f29baf1f4707d80ac4ca71d3359074d5ef8b432f763e3e42b5807cb5e"
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "gpus": "0",
+    "renderer": "egl",
+    "packages": {
+      "torch": "2.14.0+cu126",
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "mujoco": "3.13.0",
+      "gymnasium": "1.3.0"
+    }
+  },
+  "panels": {
+    "all": [
+      100035,
+      100038,
+      100057,
+      100060,
+      100069,
+      100072,
+      100078,
+      100085,
+      100087,
+      100098,
+      100102,
+      100137,
+      100145,
+      100152,
+      100164,
+      100166,
+      100169,
+      100175,
+      100183,
+      100186,
+      100187,
+      100195,
+      100219,
+      100221,
+      100223,
+      100236,
+      100246,
+      100258,
+      100279,
+      100287,
+      100306,
+      100343,
+      100349,
+      100353,
+      100379,
+      100395,
+      100413,
+      100415,
+      100434,
+      100436,
+      100443,
+      100448,
+      100449,
+      100450,
+      100463,
+      100480,
+      100492,
+      100501,
+      100509,
+      100510,
+      100514,
+      100518,
+      100549,
+      100558,
+      100567,
+      100582,
+      100586,
+      100593,
+      100606,
+      100609,
+      100613,
+      100620,
+      100631,
+      100636,
+      100670,
+      100684,
+      100728,
+      100730,
+      100743,
+      100747,
+      100749,
+      100757,
+      100764,
+      100768,
+      100795,
+      100804,
+      100851,
+      100857,
+      100861,
+      100883,
+      100895,
+      100902,
+      100917,
+      100937,
+      100947,
+      100955,
+      100960,
+      100967,
+      100968,
+      100971,
+      100973,
+      100974,
+      100976,
+      101015,
+      101025,
+      101059,
+      101061,
+      101064,
+      101070,
+      101075,
+      101086,
+      101096,
+      101109,
+      101123,
+      101128,
+      101136,
+      101137,
+      101156,
+      101177,
+      101180,
+      101197,
+      101206,
+      101223,
+      101235,
+      101241,
+      101244,
+      101260,
+      101275,
+      101282,
+      101299,
+      101310,
+      101316,
+      101361,
+      101362,
+      101364,
+      101401,
+      101410,
+      101414,
+      101421,
+      101435,
+      101453,
+      101463,
+      101483,
+      101489,
+      101492,
+      101503,
+      101523,
+      101531,
+      101532,
+      101535,
+      101548,
+      101555,
+      101564,
+      101568,
+      101573,
+      101574,
+      101585,
+      101593,
+      101606,
+      101634,
+      101647,
+      101663,
+      101682,
+      101691,
+      101697,
+      101726,
+      101730,
+      101731,
+      101744,
+      101782,
+      101787,
+      101797,
+      101800,
+      101808,
+      101824,
+      101836,
+      101839,
+      101845,
+      101849,
+      101866,
+      101870,
+      101898,
+      101932,
+      101937,
+      101945,
+      101969,
+      101971,
+      101972,
+      101978,
+      101987,
+      101995,
+      101999,
+      102027,
+      102031,
+      102040,
+      102052,
+      102085,
+      102105,
+      102136,
+      102152,
+      102165,
+      102183,
+      102186,
+      102188,
+      102189,
+      102192,
+      102193,
+      102197,
+      102217,
+      102221,
+      102222,
+      102224,
+      102227,
+      102232,
+      102243,
+      102251,
+      102254,
+      102284,
+      102307,
+      102317,
+      102329,
+      102330,
+      102331,
+      102337,
+      102352,
+      102359,
+      102377,
+      102390,
+      102394,
+      102395,
+      102399,
+      102400,
+      102404,
+      102418,
+      102422,
+      102435,
+      102449,
+      102457,
+      102461,
+      102477,
+      102480,
+      102486,
+      102489,
+      102495,
+      102500,
+      102511,
+      102536,
+      102538,
+      102539,
+      102557,
+      102587,
+      102590,
+      102601,
+      102626,
+      102650,
+      102657,
+      102686,
+      102693,
+      102697,
+      102704,
+      102716,
+      102718,
+      102724,
+      102725,
+      102732,
+      102743,
+      102745,
+      102752,
+      102759,
+      102766,
+      102780,
+      102787,
+      102808,
+      102818,
+      102824,
+      102827,
+      102834,
+      102844,
+      102848,
+      102853,
+      102864,
+      102871,
+      102880,
+      102933,
+      102956,
+      102957,
+      102986,
+      102988,
+      102989,
+      102998,
+      103002,
+      103026,
+      103032,
+      103039,
+      103084,
+      103099,
+      103105,
+      103122,
+      103125,
+      103141,
+      103154,
+      103180,
+      103184,
+      103185,
+      103190,
+      103203,
+      103208,
+      103222,
+      103224,
+      103240
+    ],
+    "628064": [
+      100069,
+      100166,
+      100186,
+      100223,
+      101282,
+      101453,
+      101744,
+      101782,
+      102232,
+      102251,
+      102752,
+      102844
+    ],
+    "628085": [
+      100038,
+      100195,
+      100443,
+      100670,
+      100976,
+      101109,
+      101206,
+      101310,
+      101435,
+      101489,
+      102027,
+      102186,
+      102390,
+      102626,
+      102697,
+      102827
+    ],
+    "2342855824": [
+      100187,
+      101096,
+      101223,
+      101932,
+      102197,
+      102395,
+      102587,
+      102780
+    ],
+    "628169": [
+      100152,
+      100518,
+      100636,
+      100730,
+      101025,
+      101275,
+      101414,
+      101663,
+      102189,
+      102329,
+      102557,
+      102657,
+      102693,
+      102759,
+      102824,
+      103099
+    ],
+    "629244": [
+      100747,
+      100947,
+      100955,
+      101156,
+      101483,
+      101555,
+      101585,
+      101787,
+      101937,
+      102330,
+      102435,
+      102686,
+      102808,
+      102864,
+      103002,
+      103222
+    ],
+    "664187391": [
+      100057,
+      100353,
+      100764,
+      100851,
+      101123,
+      101503,
+      101535,
+      102188
+    ],
+    "3249131359": [
+      100606,
+      100768,
+      101564,
+      101730,
+      101987,
+      102152,
+      102224,
+      102352
+    ],
+    "4203145029": [
+      100463,
+      100567,
+      100613,
+      100857,
+      101523,
+      101726,
+      101969,
+      102359,
+      102418,
+      102853,
+      103141,
+      103190
+    ],
+    "1581758000": [
+      100684,
+      100974,
+      101241,
+      101316,
+      101364,
+      102284,
+      102317,
+      103180
+    ],
+    "3534490352": [
+      100098,
+      100415,
+      101137,
+      101574,
+      101593,
+      101870,
+      102085,
+      102495
+    ],
+    "4291846310": [
+      100492,
+      100747,
+      100971,
+      101574,
+      101634,
+      102186,
+      102449,
+      102495
+    ],
+    "663015": [
+      100060,
+      100287,
+      100448,
+      100501,
+      100510,
+      100631,
+      100917,
+      101061,
+      101070,
+      101075,
+      101634,
+      102193,
+      102337,
+      102725,
+      102957,
+      103184
+    ],
+    "632193": [
+      100145,
+      100183,
+      100306,
+      100379,
+      100436,
+      100895,
+      101015,
+      101086,
+      101898,
+      101971,
+      102031,
+      102331,
+      102489,
+      103032,
+      103154,
+      103208
+    ],
+    "1098420832": [
+      100102,
+      100609,
+      100620,
+      100743,
+      100960,
+      101197,
+      101244,
+      101421,
+      101531,
+      102165,
+      103122,
+      103125
+    ],
+    "630146": [
+      100195,
+      100463,
+      100955,
+      102317,
+      102486,
+      102511
+    ],
+    "806034": [
+      100593,
+      102718,
+      102724
+    ],
+    "628030": [
+      100078,
+      100279,
+      100395,
+      100549,
+      101401,
+      101800,
+      101866,
+      102227,
+      102307,
+      102404,
+      102601,
+      102871
+    ],
+    "628049": [
+      100072,
+      100795,
+      100967,
+      101059,
+      101410,
+      101532,
+      102040,
+      102183,
+      102243,
+      102400,
+      102539,
+      102716,
+      102743,
+      102745,
+      102766,
+      103224
+    ],
+    "736024": [
+      101568
+    ],
+    "795391": [
+      101999
+    ],
+    "721179": [
+      101568,
+      101999
+    ],
+    "6280": [
+      102399,
+      102590,
+      102693,
+      102759
+    ],
+    "628014": [
+      100035,
+      100038,
+      100087,
+      100219,
+      100221,
+      100258,
+      100434,
+      100558,
+      100670,
+      101299,
+      101414,
+      101808,
+      101824,
+      101845,
+      101849,
+      102186,
+      102693,
+      102818
+    ],
+    "628025": [
+      101136,
+      101573,
+      101691,
+      101797,
+      102192,
+      102650,
+      102986,
+      103185
+    ],
+    "628026": [
+      100236,
+      100749,
+      100902,
+      100937,
+      100971,
+      100973,
+      101260,
+      101731,
+      102221,
+      102254,
+      102449,
+      102500,
+      102536,
+      102988,
+      103105,
+      103203
+    ]
+  },
+  "source_sha256": {
+    "action_continuity_agent.py": "b6702c5b3138564718eb186f749ba9ccb82d9a810488cf745df2079c4a0ab02a",
+    "adaptive_commitment_agent.py": "1129a93202fedea0f4a61d7df4ce83d390a61015c5432aa67dd3c87f5f43f04f",
+    "agent.py": "115632b2498993556529225ca737b42c815ce0db4c59ab398c52d60f18673174",
+    "antithetic_feedback_agent.py": "39b6fa3460ca76b57637b1c5a549469d2b4e9c30607aa55b6e11e14e9fb2ceaa",
+    "antithetic_policy_agent.py": "dfbb22222063d979feb1a157361941e595e00433ce31b9337614d390bb1ac75f",
+    "appearance_connectivity_agent.py": "e4a7aa6cd9dfd601d4991fb9245bab64e280a78897f3daea4769496d2f452961",
+    "appearance_cost_agent.py": "8a4c263430bdb087be3724f7dba296864a0ed00bed24a3cc988a518fb9c3eafa",
+    "branching_policy_agent.py": "69bdae03016cae8b38c2cc644c3852f64329846f1a9d3b1fe537da2a8a18ffbb",
+    "cadence_branch_agent.py": "3bfe6b98b62deabae780b3964f10c90ecc1740bfc1568cb59552d0ff745cf8ad",
+    "checkpoint_metric_agent.py": "e1d05f50050327c2387e6a2a36119b4cb6b4997e348aa1cc823c5e411ad53640",
+    "chroma_arrival_agent.py": "12b2f03daafed1ddd6ec8bd174eeb1fd0aafed045b5857b026c9f4433980cdb2",
+    "chroma_goal_agent.py": "f81ed247007ee621b320d48d372762a2df8eef58b068684d2c3d06db4bbcff9c",
+    "clean_prefix_agent.py": "30ee879de4a085a598d910fa6273eabd21a4037d36dbb9f11a3ea7d165200ce3",
+    "confirmed_anchor_agent.py": "7d45e69bc0ead1ee83ddfa5877b12b2ea184b486a94aae147317993bfef8f284",
+    "deadline_agent.py": "bd04de7b0bf6c03805881180e232a81a6bf8fd7c5aecf01557d11097a6ef9c64",
+    "directional_feedback_agent.py": "10a3a7109e44050f6a2f900fd45ae46e7a02a0fb83f200e2bed94188056d0194",
+    "discounted_progress_agent.py": "fc45da48a7fcfdab8fb4caf26bd991c23c37d45761dc2f7827649607954e0893",
+    "early/experiment.py": "e68eb8888a979ab8c56c8b3a9924c9873c085e8a4c97c919ae5f585991f36b98",
+    "early_reference_trace_agent.py": "4be6caf348c1118a1f08038debeae9e39b9116ce011566af0ddefb6118687ddd",
+    "elite_noise_agent.py": "41519d4b4b805e2903dcd88ba5f56442cc9692925fa39688daadea6794d38062",
+    "evaluate.py": "b4b0a581a48e37fdb529263c69b8d196589de5f3acd8030db1e4cdc61f6d2dd2",
+    "executed_prefix_context_agent.py": "8a970a15d0faf65aa922811917a503b37675c3b837f09ca45807fe4490682465",
+    "experiment.py": "0c3c3b729b8d48c587c1fe845f7115f1c2bc0eeca7d9d485286dd1a2fea8d7d3",
+    "flow_effort_agent.py": "cb4428d2e564aaa09e7999b85f1ba6b3d80d408f4b03326e7ab80c67cd2d6784",
+    "forecast_gated_prefix_agent.py": "47ba1b222f4fea7afbf2daebe55695d47844a81159f17731401534d9ebcdc89d",
+    "forecast_handoff_agent.py": "ab4024241b20ac74c153cbf739b28c7d91ee0f536c68c53c20f65356411f0671",
+    "forecast_observation_trace_agent.py": "8db651d8a2710283c3177d0ce9d72ed673fdde692e9e68d0f42d3bbedb8d2b5b",
+    "forecast_overlap_trace_agent.py": "d901c41f163cc86b96556513abac0a99d0a182e9fb659f1a1276d6a883d1f48a",
+    "gap_recovery_agent.py": "0231c2edba17114e11ad02d5ed280e81b648cd15c0ee9c9162f8432d778f6a8a",
+    "gap_timed_goal_agent.py": "04d7ca9e2eaf5e098f08483302af389e194f0b9140ab430e69a25857e739bcc9",
+    "gradient_context_agent.py": "9cc7ac2858e2709f873bbe6f2e3c1d54169d21e3a924bc9d9fba59aee1ae0be3",
+    "gradient_noise_agent.py": "2c549740ac396b99c4b2de2f07e7eac90ca35312bc344cf53cc8442ba39f3a54",
+    "grasp_memory_agent.py": "47263da06504426ac2b532873de7be09f789bdd35cfde23c48b4dca308514964",
+    "grasp_noise_memory_agent.py": "8d3c5a7820edd547562cfe667c277d8fc9c7603da8c4d14de7788bbaaab29193",
+    "inverse_consistency_agent.py": "be5772dc178aff3dd52503c499a90b8dc43e3dfe5655b6b95f8027790bcc20b2",
+    "inverse_guided_agent.py": "f5cdce2f51f23c68d1406200f148b33317c9b27e07732f56516c0eede90920da",
+    "late_suffix_mirroring_agent.py": "2e5d9788e17bcf3cf77dcb75de15c97c15bb128d7af10902b313cd672bb2913c",
+    "latent_backtrack_agent.py": "c4c1dfea6d9dbc02749d8d0626fccbcbbb26d0cac0efc279d4e081de4245ccd6",
+    "low_rank_cem_agent.py": "88f058a8f547dd2a3981f1a74438b95f256839e7f9f0ec50cdf3a84e4ba7e91c",
+    "memory_reconditioning_agent.py": "85a7b3b6d562f8fa37333e59cb0a4f7d2fc3bb3d683e7ccdec790ab7376d29dc",
+    "midpoint_policy_agent.py": "57042c377a27b16aa5d2910c469f4eade3d1a544b3806b9383fdada1265937bb",
+    "midpoint_then_clean_prefix_agent.py": "14d8ec12d4e324104c90a3ff326fc5a41d16a3eb4777867e7c33783d12544454",
+    "midpoint_to_timed_agent.py": "4f4d32365985aac95c975cf697b8a2037d1b09ed1a87f627133b6c808c8e10cd",
+    "mixed_solver_agent.py": "fbaa9e6e44b1ff0dd23a0c16dc3ee1b0cad8d944c85e7979951258eb7bfe011a",
+    "optimism_feedback_agent.py": "be10ed48f172c25f9a5ec2d45109bed70ab7759b876f5d3796284c1e08eedb92",
+    "path_cost_agent.py": "4ab12a6344405bd9eb5466e44ec58f4caac32fa346e23b1d270c42f55e290602",
+    "path_relocalization_agent.py": "a3111eaf4482ee7c726219e4be0a43f196b42b7198d7bda3c8acb22decd0c1e3",
+    "phase_graph_agent.py": "658abab6b19dc2c44dbb774b2848275d9ecb38d94fc9f25bb0200d2e40cdc2f1",
+    "phase_graph_rgb_witness_agent.py": "b15884a8ff4e21ae3c7a5614233ce2a4fa6c6a66a07923bf1240229a1a4039fb",
+    "policy_mode_agent.py": "f39d882070736f5a833b3b9c245026389164285b705485746265e0f5a6b88338",
+    "policy_tail_continuation_agent.py": "2bcdff8db627e698fcf9a39b52e17ee1a619b726739e741e8c1f26a2a3a2e294",
+    "prefix_support_agent.py": "801c11efbf43a1a406973128847d0f37cc841500c70d66858e6a78f9e09fa21f",
+    "progress_switch_agent.py": "3cfced3e245a3948ce20d0553f55c3f9e8bf2ee374bec12de92e6ade2801fd8d",
+    "reachable_goal_agent.py": "49ca5766e3a6ebd7d9687e614e28e3ce47664cab0d9c49af0e25dfe84debf335",
+    "recovery_noise_agent.py": "4f70adc58e4a3ea0a66aed79f2a8a57bee6cdb6216a2390ed335f82767287692",
+    "reference_library_agent.py": "c2168e5748f5076c7a5d462e43fe6124d7e0546de30a41174aa5e91b7dbb573a",
+    "reference_progress_agent.py": "f8a421ff70a023e9702303384ddaaf4d89e5ae911e48cc5507b72b1b937a9658",
+    "reference_proposal_agent.py": "5892d05c5fd575e5f4f25a49bd659e843c7ef18e38f68440de0c223a700f7961",
+    "reference_sensitivity_agent.py": "2d1919002187e8f798049c5a58e4532ac9521dfe184bb7755618bb0bb6ad077d",
+    "reference_stride_agent.py": "b0b6405ee16d241543e8e91f417a707cd60ec086f785ad35fe03b77449f47db2",
+    "reference_tube_agent.py": "56bd74c4fbbf252da7b4e685406f6eb618d6d519e231fde1103b17c979bdd840",
+    "residual_feedback_agent.py": "727063962a59929c6b5825e94caaedf0fa7c05a2725b9875f1d6b3d9878e9648",
+    "rgb_recovery_agent.py": "4bc76f383f6720f7118a66c3c1cb83531270ce9423aae15626fafbb86c8b243e",
+    "staged_feedback_agent.py": "14a5b3601233db6a84d5a3902bf28121a156c54c8877360ee43d5975d0fe89dd",
+    "stall_escape_agent.py": "d4f9c6da39a0ea0072fa658a263ee60941734718330a00886583f73d38295fc0",
+    "stalled_gradient_agent.py": "749f1ed6556d9bbbd0b2cc56a55597cfdc75941c3ec94fca03bf8f745fa7d931",
+    "stereo_boxes.py": "fba985b8f458747832bde0bed82a3b5216689ea32d5dc4e149b33042b4466ce3",
+    "structured_noise_agent.py": "f5d5e323b98c202eab86bc3f52a0a2fa3b0a5f2e1022f565beef5e202338214d",
+    "subgoal_replay_agent.py": "a81771c4fc3dc37bb2ba449db17bc18bb1f395acb3e43ea35e32ed610c7d578c",
+    "temporal_noise_agent.py": "a9fcbe3f44f3d9c2aba7ae5ec2c4779a158f6f4d5ad0e9b61111b752a3340015",
+    "terminal_rescue_agent.py": "161158606832e13af4358337a733ea3229faf6eb4f5e933c0947698c957f3109",
+    "timed_goal_agent.py": "95927f5b45582967b13a1510325ae23b7db2f00870afcad04986bfa466246183",
+    "traced_phase_graph_agent.py": "70058cbd9d60e4c23a968d41c1a995c515cdddafa1d4ea563a1ba0394216e67a",
+    "trajectory_continuation_agent.py": "b9decfa118ed99b371ef64e9536fde9e5dea5dcb9c806c07f55bca2dc035fe2f",
+    "warm_suffix_agent.py": "f9936a179406433e18cc0086c577ac830e16bf0ba1d183d7b1f63c5b41e5e723",
+    "warped_midpoint_agent.py": "505378bc32ecac3b26e868b902b6ce8f2ee865b2ca1313bd80317da1d00d0743"
+  },
+  "runs": {
+    "feedback-action-continuity32": {
+      "sources": [
+        "action_continuity_agent.py",
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "263b5bbe42e55e0fd0760371c691fc7a2f2e96084d359729de5c1a2552e287ef",
+      "episodes_sha256": "afca16a1e2aabdd9e64dc2e92a85186f956da6c1925cb5b9dc9506bf99f91add"
+    },
+    "feedback-adaptive-commitment32": {
+      "sources": [
+        "adaptive_commitment_agent.py",
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "f593baaa2ff621e42d5514bb3b1129c600807c32517896fc8817fa8de97c0d54",
+      "episodes_sha256": "fc04b8e1fc34db94071ea640ff1a8eaeac140f520a69bde24ac3718a9964345d"
+    },
+    "feedback-antithetic-feedback32": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "8b4eac6221da9f9f3eb0593f83c31f0fe5c91ebf03a1e0b87a043e820c97d438",
+      "episodes_sha256": "b625e3836fe92c741b9126c205292902882a960798c59ff106e72b4b9c2e3fc7"
+    },
+    "feedback-antithetic-feedback32-validation": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "21884d14e0053d16ea53a895ec24d5bc49eafdff96c84336af99f4eead8ba687",
+      "episodes_sha256": "498ce8ce6f5c279c2dcc3841e5176c13bdf5dad01c0775d57d7927c1a329ae37"
+    },
+    "feedback-antithetic32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c144a39251a03628950c531d01ffa60e0a8905541d365eafc2a41a9f32b70ce8",
+      "episodes_sha256": "305191e1ad56453aa4b65f91858eb404f3b46d28c3d2c84e311be677e7cb58c7"
+    },
+    "feedback-antithetic32-validation": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "9886badf2bb7822ef1d02783359ce86aef61f4dfad6b508cd33c5c58c9811c73",
+      "episodes_sha256": "b09bc4388a22a94f9fc83ca59e196938b85806dd539f5fa1f3416043eeacbffc"
+    },
+    "feedback-bias-only32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "a78311142e62c258ca7cb3d9093e709b3848c52181952632b9121e60cdc94b49",
+      "episodes_sha256": "a0df459906af5a1db3f9ec2b80a27e8896957fb8f0a05d18a1db18cb6e8db390"
+    },
+    "feedback-cadence-branch32": {
+      "sources": [
+        "agent.py",
+        "cadence_branch_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "762c74301bbb2ea77cba49c2606a6e9e46d697290e046d387facf029cf7fddde",
+      "episodes_sha256": "39f9f14df2b1c084aaae6b9538f3eda50e27b0e4ce5a67769d20ea6b242d58b9"
+    },
+    "feedback-checkpoint-metric32": {
+      "sources": [
+        "agent.py",
+        "checkpoint_metric_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "e4682d6952d565521b9fb9bb91db379c1df657db42154b67b403dd7b158941b4",
+      "episodes_sha256": "9550d5e84dc537762dea3c2b24962fc2d6fa0979b43a5bf2f592f4ff52cbdc69"
+    },
+    "feedback-clean-prefix32": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "894e9c92ccb55254c0f419bb0803f4034b645f5ebb369b4af25b18516f1ac172",
+      "episodes_sha256": "107001a5d3569b53dae9235b62510e7721fa3f0d67ec69fb4f25f9087492965e"
+    },
+    "feedback-clean-prefix32-validation": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c402ea5dcb11762bddf7a86615596cd45889c0981a442b928127c13c1d610f6b",
+      "episodes_sha256": "b94e3e8d8edc191bfb1a94fde43f122a6c5569de67701a67b9fc274149522b89"
+    },
+    "feedback-confirmed-anchor32": {
+      "sources": [
+        "agent.py",
+        "confirmed_anchor_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "eeef2c9d57f2f77c3ffabe570036324a3364c5b6f825bd8f9b853f53270f6cc0",
+      "episodes_sha256": "698260d163d67eda556a09aa7c1e89e44944a77eaae28f67462c17af822a6641"
+    },
+    "feedback-deadline32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "deadline_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "fb063d567be01b1ef452fb2e61473b277bf7ffb96ced239bd03eb87e7c1449ae",
+      "episodes_sha256": "8f2c0e5a7d8abc7b785f44fac30a38c8e982750dc865b1b789fcc0d392495f86"
+    },
+    "feedback-deadline32-validation": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "deadline_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "1f89953da0161dc4b455c15b3ab5974f958d9e4ff17bdc90eb489c5fa5af7b63",
+      "episodes_sha256": "83bceb47717a96e29356fa7d58538ec78353e09da9a53eca92eadb57700c5cd9"
+    },
+    "feedback-directional32": {
+      "sources": [
+        "agent.py",
+        "directional_feedback_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "ee89d55e6e565a605cffa97cd84c26ebc74cb2e2bda0ca4f217ebf0faf5dd8ea",
+      "episodes_sha256": "034192c425227509fb78da5603899fc6f8abaab8b86ff9253ca24b4885e9c6aa"
+    },
+    "feedback-discounted32": {
+      "sources": [
+        "agent.py",
+        "discounted_progress_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "0e979925e9f669461298e8aaf75bc108258e8d6ccb8eb681c40c7ab8401fd8a0",
+      "episodes_sha256": "897b8a7602fca810627b0ef20ebd78ec860de7f012612e0d1e9a9e1f55f493d0"
+    },
+    "feedback-executed-prefix-context32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "executed_prefix_context_agent.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "3de99e4f17e4d79c7598b5d703ec1a2677e2acc5ae8f7b42b9c6c9bb8372e135",
+      "episodes_sha256": "c6f683197bbecda757b27575eef684b15a58d4d6932ce89c2af126c96241f999"
+    },
+    "feedback-executed-prefix-context32-confirmation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "executed_prefix_context_agent.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "2e6dfcc27a8623eb5fbdb9d81b6bd073a4ae0576e4873d1b694d76ba0d700154",
+      "episodes_sha256": "10acfe947436a212e9060b49223fcee802e943aa0ade8aba0c47f8ffc451ee41"
+    },
+    "feedback-executed-prefix-horizon32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "executed_prefix_context_agent.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "eff0ce0a02b0c7e05f236d551276cba0b30f8cd7210a7e79a2a71dbe9f3002d8",
+      "episodes_sha256": "c7e57ed8508e93e4a64f2af1b65c70e812518b5a6f51fc24ac49fc74edaf4298"
+    },
+    "feedback-executed-prefix-horizon32-confirmation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "executed_prefix_context_agent.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c53f08b672037c2e11a5d01ec81fb907cefec57f6109eb065a91f63f72ae4e2d",
+      "episodes_sha256": "173f91c7ac85eb1508b79d615d35d2b2f5cbf27885c04234351e1744d5f6487b"
+    },
+    "feedback-flow-effort32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "flow_effort_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "1c3cd9ed0874adec72afc1eb75ac789dea6469e93ad80c4cf1041ef15440b223",
+      "episodes_sha256": "ddddacab6f80c5592994a101cf62d8a283ba04ba5cad6a084353ca387306ac8f"
+    },
+    "feedback-forecast-gated-prefix32": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "forecast_gated_prefix_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "4d538b6bccf8c1388708022fa8769e143d241b281a5c373c53671507b66bacbb",
+      "episodes_sha256": "2c9d106994bf3fa32b3f72cde0b90634e9a096a538d68fafd18c130ae287f34f"
+    },
+    "feedback-forecast-handoff32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "forecast_handoff_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "232b86599e106421aaa96cc2f66cdf63ac5323bf1ecf48d499de70eb75b6e859",
+      "episodes_sha256": "26bb3a18dbda37fe1c3dda1ada1cb336cf1b3ade9c49ca804190799ec2950da7"
+    },
+    "feedback-grasp-noise-memory32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "grasp_noise_memory_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "5454d672928c247d28353e16d0170751f8dcd6421f1ce13ab68fe923fc724909",
+      "episodes_sha256": "08957f4990e0919b0bcedb376c31780a433a9266e609a5bd39fab1f3ba7aa47a"
+    },
+    "feedback-late-suffix-mirroring32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "late_suffix_mirroring_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "fde93dc28665e7a6bd3933f42d300c4da178cc68e2add55954f49fbb6c0239ac",
+      "episodes_sha256": "028bb6b7d097eb38430007524fc595ce75dcdc3546a81729465f793084e2dfc3"
+    },
+    "feedback-low-rank-cem32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "low_rank_cem_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "7eb2710edca38aa091bebc6f9241989a0e3b8d79ac0f440d5b7ff5e3a734c303",
+      "episodes_sha256": "4a66b477573e0c8ca0c9468e6fd79fd1a13496f95f852f4d3a73af93b2df774d"
+    },
+    "feedback-midpoint-then-clean-prefix32": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_then_clean_prefix_agent.py",
+        "path_cost_agent.py",
+        "progress_switch_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "4e362b3163dfc0713eafbf0c8016107a642f4b29e3923c31b81ee47aa623e2c3",
+      "episodes_sha256": "bb59350475a199208db180e0b5288a8897a20053f28278c737e11f7552778843"
+    },
+    "feedback-midpoint-to-timed32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "65df3bd63d323bc9c14937c6c486e22630c4330d4aebe711cc8c72c9c27dbc99",
+      "episodes_sha256": "2320dbacccddccceb9c568ed976bcb2571494a7909512f9c121148c42612a57c"
+    },
+    "feedback-midpoint32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "e9a4e6cee96573afcc86c39e8c3157ba10eb77886eb2b31673d257f513175934",
+      "episodes_sha256": "97de6a2ff77d56f199770f5ce2890dd82395b122c6e3e3e6ac6382948d3aee32"
+    },
+    "feedback-midpoint32-confirmation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "1b5e7e90c72d8cc4a0d4a869d4efeece1021fc7d05645fda0be9362372de581d",
+      "episodes_sha256": "b5ee7be8fd9ed1031fc667a496a6e5e6440f5373fa2964443f99a6db87f8c1d9"
+    },
+    "feedback-midpoint32-replication": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "b16c7f2a76823a3ad36b2f2ef9413b3f8eba2690b4d64553b4f23cac2c264935",
+      "episodes_sha256": "462874a236014821c93511d4b9642c75ed059dceb352a0cc8af0b22e40862874"
+    },
+    "feedback-midpoint32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "9f81c0b4109ffbf69885fbe44c020c7db8805397c788efae2a7c1c5cd2fc3473",
+      "episodes_sha256": "2c1faece167fc043153e3560b6822a9d3a69b4d6eac4b2f4df85712219255001"
+    },
+    "feedback-mixed-solver32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "mixed_solver_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "1e2860ce47b848b9f06213c67245ce316179b2cc37d60d9999c99fff27684625",
+      "episodes_sha256": "b147a8f0731950ec44ef8402045da590e2325ba398357f4f77a5d643967fe765"
+    },
+    "feedback-optimism32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "optimism_feedback_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "01be7d3a8c23dc8274640d14297b63efa624df52dfb6650f3e8ea1ff72dd62b7",
+      "episodes_sha256": "60b93e4e77511f638c5efa47d2bc9660f7d1612e1317abc5ce56f9f00406cf17"
+    },
+    "feedback-prefix-support32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "prefix_support_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "3a99e4e39d3e7bc0dfe87a4c85fab703be8d3fb1442e88a47c350c886a0eb842",
+      "episodes_sha256": "9849284660762ac9ae0bbc2534c48785c2032923a8d183b16126487e3f97670e"
+    },
+    "feedback-progress-switch32": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "progress_switch_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "d41b8df15f39e7d719b8201fd1b604bb07ed52bca026489369e0670774951daa",
+      "episodes_sha256": "49dc58105664bb70c02b34e0d78181ab56098100bf35806bba0ea760ed6d3947"
+    },
+    "feedback-reference-library32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_library_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "5613328305686a0b081e0ade9a6d8e1e5f078fc23906b1f3cf5ba2a71c3aa33f",
+      "episodes_sha256": "abd9cc2be5e72796443b9c9f4538db0de775f7ad080b504fc9e3c6deb5c449a9"
+    },
+    "feedback-reference-progress32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_progress_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "75c8ede84f9391f3b9f6407f0465f084e004cda0612c66c27888c265ef0b2617",
+      "episodes_sha256": "edb6d16a1d937ab850403e5f26cbcc0c1e8f6e2197166eed24b6f59c7e8e7d1d"
+    },
+    "feedback-reference-tube32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_tube_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "00c310bf53deab075b6dd20142304e2837b3e3a770f9c913cc1761c5a0c9e824",
+      "episodes_sha256": "9ac22d6aea60f67e25dbde7e3d488735627ee52782bf628aad20e53bd7839a97"
+    },
+    "feedback-reliability32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "72baf1ad564e2185d88ba7a19137ce1bd81076d83ca9c6ff740b1cb597f8753b",
+      "episodes_sha256": "e12a7dae9ee629c058a294d2472bbebd6ab85302b8e390fb9ef3d452b1fa21b1"
+    },
+    "feedback-residual32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "e24414d55b33be455a13fff540d9ce9b3d292cddce6e8546dce866c79082b131",
+      "episodes_sha256": "90b0560e575462bd5395972f831fbb3c4d832dc91313acbc54421bc58353a600"
+    },
+    "feedback-residual32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "589aa050a581fa199242015a2dc8cd73574d44248a2cd45b2357a03bcc54aab3",
+      "episodes_sha256": "2e9b13db18d99803915bbe6e47d4d91deb728ce258fc10dc7e81d829024b204d"
+    },
+    "feedback-staged-midpoint32": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c9a8d5d14b6d5a95b614d15d408b203b1849d6564ceb8532e838094e0be45d3d",
+      "episodes_sha256": "76c12a26c51a9a2f7f7f876eb049e99bc1a292a6fe1d03c68c4d9d3d9ab9f443"
+    },
+    "feedback-terminal-rescue32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "terminal_rescue_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "46bcb5dd1fedf7cefac3c095239f4fb76dbb180d3c571be2734ee48dd889d4ca",
+      "episodes_sha256": "8bb01e7972a9c9d962508861c38269bec8f367f6737b22fb40954a82bc86405c"
+    },
+    "feedback-warm-suffix32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py",
+        "warm_suffix_agent.py"
+      ],
+      "journal_sha256": "aa16c23767a2ad24deed1140c40643594b01519413f85a2ea0504b5c683dd57f",
+      "episodes_sha256": "d187cdf8bbab252cecbfe2b93832af9df5c30a86be062ddd5d19efb6ea73c6f6"
+    },
+    "feedback-warped-midpoint32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py",
+        "warped_midpoint_agent.py"
+      ],
+      "journal_sha256": "83aea8f68b2b1a5f58e8c24bdf15c640c83b03b4d292d922c1074a228ca1d5eb",
+      "episodes_sha256": "14cff7c5cf858f0b659a432c5ffc0ab938bf54518275305571a7f2b53f80d838"
+    },
+    "forecast-observation/early-live": {
+      "sources": [
+        "agent.py",
+        "early_reference_trace_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "bc1c493b1bb06a7d0b6eb61a4fddcf44b096f588fb833c911f2bd6f7ac2f983f",
+      "episodes_sha256": "98065e68f58cf3706343f763db5a3a38b0d3c53c17185e5a1ca5c69082da0401"
+    },
+    "forecast-observation/midpoint": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "forecast_observation_trace_agent.py",
+        "forecast_overlap_trace_agent.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "2b26b439529ff6bf45dab34ae97a014a2eb11518476748935a7a14046f951339",
+      "episodes_sha256": "0b0692e25a92a1aaf6a42ab5719ff40a3830b1bc1f2af46ac703a7f12387c3e3"
+    },
+    "forecast-observation/timed": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "forecast_observation_trace_agent.py",
+        "forecast_overlap_trace_agent.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "68c281c4a82c43351293739b2abc985d1ef7790f780cb8676aa1b3804d1b6fe3",
+      "episodes_sha256": "e292d2d41fded0906d462cd50ad1426de0d839dd02c633e56ad291eda98f51ba"
+    },
+    "full-feedback-antithetic-feedback32": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "residual_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "cf01226f292e919dc1284a05f9f6293ae4dcb06182786946011c725a8f11a7b9",
+      "episodes_sha256": "ae93133a409396ffb8aa67635e3af1d92041ca31501d4a08f8d970e89986b8f3"
+    },
+    "full-feedback-antithetic32": {
+      "sources": [
+        "agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "fb5213d33ec9dbaf4354aeaab1ce2d7fe2ff8309fcc788f888a5c690dede3145",
+      "episodes_sha256": "94d97efeac03162215de348fae29b24a38a6b36d6855f82a633330132a591e10"
+    },
+    "full-feedback-clean-prefix32": {
+      "sources": [
+        "agent.py",
+        "clean_prefix_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "f9e9e232f2c9cf13a242f738993f38815cc70b5698bedcfab86fb76b3c1017e1",
+      "episodes_sha256": "75370edcfbaad2aee5e795b1f089bd34180b0c5e71f701f3796b3a6ad62608fd"
+    },
+    "full-feedback-midpoint32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "bbd4a8388a2747c13abc0f1c673417c3b4267b23e695ee321e6d9df283689521",
+      "episodes_sha256": "16f3572caa45655a47cbde7e563b47a5b7c8f3567f33b6760c1d95a883b69316"
+    },
+    "full-grasp-memory": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "grasp_memory_agent.py",
+        "path_cost_agent.py",
+        "rgb_recovery_agent.py",
+        "stereo_boxes.py"
+      ],
+      "journal_sha256": "8ff4c23cb4b50640f17d1f4562c80853a6ba38d51e090c43bbc19ae4df78e47f",
+      "episodes_sha256": "c625f4f940ca94954acee476a5ef6f573e08f4ba7be77836f81eac3a227c4791"
+    },
+    "full-policy-only": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "6bb276065899920a3a365043fa003c425ac683dc60d99ac226e04c97eee5546e",
+      "episodes_sha256": "0dadf91c08c68c2d0f2e2cb758696ede2c6d13973d42d86cebcdb156187542a8"
+    },
+    "phase-appearance-connectivity32": {
+      "sources": [
+        "agent.py",
+        "appearance_connectivity_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "a46d01f4de16b7c9d7ce9e733cc981f7089a0a7a396e13a154c99aa742f641fe",
+      "episodes_sha256": "49e85eb03799ba069520da02b20d32aa8fe5849a32b56c29b5233ffe0b48efc7"
+    },
+    "phase-backtrack32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "latent_backtrack_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c18b430dc8d82146f9330af62b65eaefd44098160db346bacbd3f15af8abe22a",
+      "episodes_sha256": "0252f9b911b774c3991da97ca19cb33be12aa5ad43fdfedd96aaaa8f868b3f2a"
+    },
+    "phase-coarse-goals32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_stride_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "915dbdd8dda23b153a20a5c3769e2787f45c5e5e5964c2e74e578657752bcfe0",
+      "episodes_sha256": "e942c8ebc395f1e33f42ff056428a10c37f30fe502cdb95c1dbd381107f5ec7e"
+    },
+    "phase-escape32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "stall_escape_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "087c01a5519f9290b64b26709426a3659ab049ee5dd8ce84497bf88fcc76c057",
+      "episodes_sha256": "790bc846584fdc6ef9ef3bf3c0e2983e54169fa2ec28ee7fb2fa933cdf351a1d"
+    },
+    "phase-gradient-context32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gradient_context_agent.py",
+        "gradient_noise_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "b4f4796733fd26b1ab527190069ee54cb1b0924fa9e6cad9b29dbe2d8dfe0238",
+      "episodes_sha256": "226d1d76b41b8ef569231bc21158eb4d60e3ed6aaea6ab7435cc8540e338a9a3"
+    },
+    "phase-gradient32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gradient_noise_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "76afcaead60fc2900b97083cedcde3b4970dea0232b3e6e571f521f9dedb015f",
+      "episodes_sha256": "0ddb3f1dc8d04666ab169998b078adb55c8707dd2cc581e883fca85935921b2b"
+    },
+    "phase-gradient32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gradient_noise_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "da176d087954b6eaa91798df76305a6ff060cc35fd836419f528cce1fa76ecd6",
+      "episodes_sha256": "71481d2d8290a39ee2e08665c0892fadea7ec3b09cb59bd0fbdcb043220f7180"
+    },
+    "phase-graph-rgb-witness": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "phase_graph_rgb_witness_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "36ec9ccfd65d64ebb09f97233023a54d330f31a51d307a90abc689026f8a1f4a",
+      "episodes_sha256": "165c3a0397c50f4cf0da58f0626de4504be910f6f87187989216c16761e8c4eb"
+    },
+    "phase-graph-rgb-witness-late": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "phase_graph_rgb_witness_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "1d9c9a31818dbb58814789371c03537bde42a3c46f64609628def5ef7ea42239",
+      "episodes_sha256": "8f296df60fa5a597f47fe64d7e413d17e5fa5b9b7fa3c2179af1c68716fa27ed"
+    },
+    "phase-graph-timing/seed-0-eager": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py",
+        "traced_phase_graph_agent.py"
+      ],
+      "journal_sha256": "8d2f9617f17a4030c102a63ff6e5602d08fd1748b5912a6b61ed39940f83fe21",
+      "episodes_sha256": "b910ae1cbdf668e0358a149c01283702842114fbca3667922dd3f83508a8f856"
+    },
+    "phase-graph-timing/seed-0-graph": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py",
+        "traced_phase_graph_agent.py"
+      ],
+      "journal_sha256": "87640b682489f813557e481ffbe328c868b8ceffd69a573a41486bb7077adc8b",
+      "episodes_sha256": "4a6af9d29d19d79d4d5cba00057c025baf0fd8c8fc30feeacc604224ae223677"
+    },
+    "phase-graph-timing/seed-2-eager": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py",
+        "traced_phase_graph_agent.py"
+      ],
+      "journal_sha256": "c3587283dd50bf053440a44e8e4677221820d230d5d15a8dd7588f14745d3668",
+      "episodes_sha256": "38fe2a2649ae7f00ca2934fb0b929a8ebe6f103f9f60826e8ffeaf3ececba053"
+    },
+    "phase-graph-timing/seed-2-graph": {
+      "sources": [
+        "agent.py",
+        "antithetic_feedback_agent.py",
+        "antithetic_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "midpoint_policy_agent.py",
+        "midpoint_to_timed_agent.py",
+        "path_cost_agent.py",
+        "phase_graph_agent.py",
+        "residual_feedback_agent.py",
+        "staged_feedback_agent.py",
+        "timed_goal_agent.py",
+        "traced_phase_graph_agent.py"
+      ],
+      "journal_sha256": "b9a446621a17dbacad0d893f3ec0f3fad0107dc084cfb76c76f680ab06094ef7",
+      "episodes_sha256": "55b05ee78daf3d6b9283712aaf7584ff74428c744e9b67da22529aacf52d8399"
+    },
+    "phase-persistent32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "f5196083ab6e4a8dd092a581b43d7b80594a4012c02c7dfdfe87b0d3f9c41549",
+      "episodes_sha256": "e4bacc421b97c984564dfd268e4735b78520d009fdc5004b5f152f2bd74cdf33"
+    },
+    "phase-policy-tail32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "policy_tail_continuation_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "09f9810210d2147eec084ba0e9282b145a850ccc04724b51aab136a289c16f82",
+      "episodes_sha256": "5d5c33662e2341b1ab2cad4fd89facde9aa10eec822a3ee3c3c101006f69155a"
+    },
+    "phase-pyramid32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "91805c84d4e41e3b69d24887a82483088793d469ec1892c2c2c9907d3da86089",
+      "episodes_sha256": "e2930007c2c8614e1b7f8631c10b60784ded9c2fe9bddc15623629b2ec95a67f"
+    },
+    "phase-relocalization32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "path_relocalization_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "0e9916f8f367887043812a43bc9e42ad9043cd4a70310ca92baa26287c524268",
+      "episodes_sha256": "ba42da5add3fcc4f9f10b86d89fe7a4dd8906fefc165c5ec0cd297cece6181e5"
+    },
+    "phase-sensitivity32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_sensitivity_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "eef99240eaa20d38d96cc140e108c0bbf260f20b592ee290306e70c3b2ac31e2",
+      "episodes_sha256": "d09144fc97d30b4362bbac4515e3472ba4721dd04ca8510c0b8fc9c1a6812542"
+    },
+    "phase-stalled-gradient32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gradient_noise_agent.py",
+        "path_cost_agent.py",
+        "stalled_gradient_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "884b02cfcc7ac1e27de6f2e796f67197c60887a5862c255b1dbb0b48a1ba4e30",
+      "episodes_sha256": "d59553c93d44971b67a1d7ae3471be576e2baae31a7d11eaf8785f9e15d8966f"
+    },
+    "phase-temporal-shift32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "temporal_noise_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "db56e54ca6127702d9085d2306e9624f4000c4206ab17a83d434736232ba30bc",
+      "episodes_sha256": "e949c946ec10d30f9079379a76517fcb55a118be18d5dfc216226420401191ae"
+    },
+    "screen-baseline-a": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "early/experiment.py"
+      ],
+      "journal_sha256": "5e4f070c648a64c69c34e7c865d3c552c94d599a5081d78523df14acf16f53f4",
+      "episodes_sha256": "be49752b011b93466a018d53e6c3c48880555b5deb67bdab56877d3aae87680e"
+    },
+    "screen-grasp-memory-a": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "early/experiment.py",
+        "grasp_memory_agent.py",
+        "path_cost_agent.py",
+        "rgb_recovery_agent.py",
+        "stereo_boxes.py"
+      ],
+      "journal_sha256": "4a447e6e20dacb2e5744d8b89332230c8c1b0b39eb41e33c2a55276aab4980f9",
+      "episodes_sha256": "9ab49e06c95b328105af83ca0697caf84363535403f1da72da5d4bd47d2aaeb7"
+    },
+    "screen-grasp-memory-b": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "early/experiment.py",
+        "grasp_memory_agent.py",
+        "path_cost_agent.py",
+        "rgb_recovery_agent.py",
+        "stereo_boxes.py"
+      ],
+      "journal_sha256": "0fedaf713cb440fabed6c6c8d6d81cb9decdafb775c343347f556e3c3f055030",
+      "episodes_sha256": "5439d9cdaa6a65973b341960ef697f3d8bad4673c69069289c30d10204625e65"
+    },
+    "strict-amp32-t020": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "70383c0ef902fbe7575f7a0667aa27096b1666120e54e7216884c4c3cf4e0518",
+      "episodes_sha256": "8664e9b658f0bc080290a12343231b6065c9125e576a70cface3df66cbb7bc0e"
+    },
+    "strict-amp32-t035": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "4e6ea3e5def5230af57c6e59e20627dba845f6625dc8da560d389c377d07b4f9",
+      "episodes_sha256": "2d5f7d676bd11d02047835405f83c2360a9a718441a0bb0681a2e6cc4d60dc64"
+    },
+    "strict-amp32-t035-e1": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "01502a3e4ed2182f4815a3d732be51ec537935f701b8e9ace5a45a1684172d5c",
+      "episodes_sha256": "381c8d4baeffa2de541a9c17ebf6c2260df4bfd5ec85d4b0203b40700ba899a0"
+    },
+    "strict-amp32-t035-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "42906be50bfcffc2cc0a6ccfef8e9ed57dc800c1f99a0139e3c207cc0464a7c0",
+      "episodes_sha256": "2c1aff65674b7c03b891433824949285f7a4b756cf3fdc526360c0ca13d2a096"
+    },
+    "strict-amp32-t050": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "066a26d6525d7d3eaeb8db76cb5e2b3c9794e054b39a198d476e5bf233cf409e",
+      "episodes_sha256": "c43fa474eefd26ef6ce8b332af490071560776ce4f34b2e2158a7cd92b41aa83"
+    },
+    "strict-appearance32-t035": {
+      "sources": [
+        "agent.py",
+        "appearance_cost_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "434cf4797892b9f4f91826770a5542ccbd312e5fcca66cdc74a293c532252c18",
+      "episodes_sha256": "10e612ba83a9e3d53eb0c79bf2c818a5ef3f5039f7e83968b493d53420357ec8"
+    },
+    "strict-branch32-t035": {
+      "sources": [
+        "agent.py",
+        "branching_policy_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "b1ae1433dcff6e36fd14e38676fd03450444cecebd343b4fb0796d9502fac793",
+      "episodes_sha256": "b5a51733abab69f1e871c2998d4d083782a5e15a377197b995a02790a5f89aae"
+    },
+    "strict-chroma-arrival32": {
+      "sources": [
+        "agent.py",
+        "appearance_cost_agent.py",
+        "chroma_arrival_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "072356751a4e97fff092d65932d3e82422ae1e68e14e50c9d25ba994988bfc3a",
+      "episodes_sha256": "5bc7c0d07cd9ba88847f1a93c3a5684bf2b39f8363b5062f8c0ca64b99367ad5"
+    },
+    "strict-chroma-arrival32-validation": {
+      "sources": [
+        "agent.py",
+        "appearance_cost_agent.py",
+        "chroma_arrival_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "2064b3f094e565bf27c514d89a27468662a1c454964984e344d04036ed36048f",
+      "episodes_sha256": "5a80aae08cfa2a00368edd6f0579033b2848304e95208012dba42870d24aa2ec"
+    },
+    "strict-chroma32": {
+      "sources": [
+        "agent.py",
+        "appearance_cost_agent.py",
+        "chroma_goal_agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "8fd9864e1d5969ca03e1bcf9e27ae4d900905905e90e9adf5d1068ab0fe20f33",
+      "episodes_sha256": "8a381442d4ac3080885b177e13d5ffb1f29ac09b709acb55e05233eb74bd32eb"
+    },
+    "strict-consensus32-t035-e1": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "c4c100fca6f7531bac755148efd1011a41b597e3b873fe1e1bddc3657a884a17",
+      "episodes_sha256": "a33a8a007d3ce76ee2c4ce384b2b646af280d2d716bf25aba2718a20d8fd0a77"
+    },
+    "strict-continuation32": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "trajectory_continuation_agent.py"
+      ],
+      "journal_sha256": "2bdcf710d22399961d460db8ffbd52e46c100ddb61e3ccb29103ab2c862ad59f",
+      "episodes_sha256": "ceb4f624e312c9056829a611c6855b9926564397d03ce12b5e2ee8c5bd0a5a18"
+    },
+    "strict-elite32-t035": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "906ad6b18749ed6da6457b7677ece797ac75b941c62546ab3c9c7090c1276842",
+      "episodes_sha256": "13e48bd85551ad415296f36b70b2c34dbfd2eae786694c36d2c6dd3746f2da01"
+    },
+    "strict-gap-recovery32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gap_recovery_agent.py",
+        "gap_timed_goal_agent.py",
+        "path_cost_agent.py",
+        "recovery_noise_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "c0f392e3bd6cfbef992cd08cfd366b663208f1ba0df2c6572f81fd0ea47b86ca",
+      "episodes_sha256": "501ef4998bbb70902c3fdecb0f0ada6d55f3424b02a77e976db01d3c1aebc489"
+    },
+    "strict-gap-recovery32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gap_recovery_agent.py",
+        "gap_timed_goal_agent.py",
+        "path_cost_agent.py",
+        "recovery_noise_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "90cd501c44966b0cc6dcd669617b6c26a2b84cbd21645d089029a88919f2f3d5",
+      "episodes_sha256": "e0a7c90753a146d411e025a10b572cd07895c513b52be764f9db4fa126a63388"
+    },
+    "strict-gap-timed32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gap_timed_goal_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "3d24874727daab043d3a405ff03076d44c050068ce90faabfdc8724ce497c801",
+      "episodes_sha256": "d9fbad2382e1df88720927480fdbd305fe0de11308599d8feffe050bf2151639"
+    },
+    "strict-gap-timed32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "gap_timed_goal_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "358342d03b0b73f476e4ee175ab086437476f82d6abdc911941e8fc5f8169d1d",
+      "episodes_sha256": "2b1fd90c0212148be717a8dd6fccaa8535a8bcc114a856f9fe66e56c60300b83"
+    },
+    "strict-inverse-consistency32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "inverse_consistency_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "d191fc902885696caa28d63a44e8f6e1d946846f55a30dc3d7992a5fa30e6b74",
+      "episodes_sha256": "ca552e8cfe63f3938e02f79976b7ecb1d0375ffa3ddedb9677fc398c3e63936a"
+    },
+    "strict-inverse32-early": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "inverse_guided_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "656a5b165996daeda47f06ae61affba45f9d4a6d280e39f48dc4e409af7aad50",
+      "episodes_sha256": "32184ae3eefa7fe04e397acd555c4d1362234fc3447dc0305f7f380bbf6cc71a"
+    },
+    "strict-inverse32-late": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "inverse_guided_agent.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "085bbe6636076a7968252e2e18110f3e6307b338c81dafc8d0d4db62d95db175",
+      "episodes_sha256": "243d6fa11f405b6ed36cdcc7147a204c32a6a8561779845a3cc6ecbfce10affa"
+    },
+    "strict-memory-recondition32": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "memory_reconditioning_agent.py",
+        "path_cost_agent.py",
+        "subgoal_replay_agent.py"
+      ],
+      "journal_sha256": "0fc33b2f4841c23d81b458848bdf9dfe36dfbd3814aa211216766730994e9cf7",
+      "episodes_sha256": "eb4241e570d5e9dec4d1ee01ebd10717dae9921f8897b02d4adb0dcf30dc32f5"
+    },
+    "strict-path-24-t05": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py"
+      ],
+      "journal_sha256": "4994c4b9de1cea2e34cca44651e753a5b2fb20965a28d35198a8a7c9752abcfa",
+      "episodes_sha256": "5a96ba55f975e11bfa345e3a0a86df43999e149f92860c861b199d72c58fee4d"
+    },
+    "strict-policy-mode32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "policy_mode_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "d9a01c96a85bf4643f9d1b97230538e5f6bd5d49c15e6ee0b88387d6d56c00f6",
+      "episodes_sha256": "2f8fc53472a8945d6ba78c67e8982475227fca9b833d6d4605aefe2bb2c7d788"
+    },
+    "strict-reachable-goal32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reachable_goal_agent.py"
+      ],
+      "journal_sha256": "ea66ccddf2c238bef029c31ceb1f17c8e23ad8d919a93608f1b18be58d2c736d",
+      "episodes_sha256": "10dde01863bd9119fb032fbce1bbda54a205e83e9b8ad1ac7c80adc4f2f6250e"
+    },
+    "strict-recovery-noise32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "recovery_noise_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "b13187de911285b0a9d6219514680b9dcaa6b8e61fefccf2bf84189518899ace",
+      "episodes_sha256": "a2ddfb828fb89bec047d65cfcaa8b87951d38e7f57f03791d4fb51e78ad22ad2"
+    },
+    "strict-recovery-noise32-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "recovery_noise_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "0b69a5b37f13439b41dc1c2459bb836230590354957e3d7288b1ff99d55aa6d5",
+      "episodes_sha256": "294e04ed77706c335e916c94f4ddf2fc2d6ba861859e4114290bc52281a2079a"
+    },
+    "strict-reference32": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "reference_proposal_agent.py"
+      ],
+      "journal_sha256": "b663360fc47b1f113a230e4e6a579769e1e8df89c9baf7e1fce61e9c57a4f709",
+      "episodes_sha256": "f5b089f8749f56523b4762b68d1c2db5bbc5fa01a930f1362a45de1f8f5829b5"
+    },
+    "strict-replay24": {
+      "sources": [
+        "agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "subgoal_replay_agent.py"
+      ],
+      "journal_sha256": "bb69e1ec5c711dc9d219ac89f2f3a41da812155676e36fc5cb517849390f16a7",
+      "episodes_sha256": "0ec03c6410b4f6fcc04be00e8e7d22e76a39cfd1127d65ed76b826a7668ba5d0"
+    },
+    "strict-structured32": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "structured_noise_agent.py"
+      ],
+      "journal_sha256": "31be952d6367090e58ebf56e94d45c79d4d28a24a082bd62203ace3d1afb6b3c",
+      "episodes_sha256": "859192954f4a3e3cd7456da8b43a29aeeb6e72d966b993329bbddeed6d68b797"
+    },
+    "strict-timed32-t035": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "728be9e7dec25a94e624d53eee70a95e4228db761824d03adb61df886e50244b",
+      "episodes_sha256": "6eb81b0ba8c06746bece114d53eb9bd4ec4d02a28a575f7462917df929a01c5b"
+    },
+    "strict-timed32-t035-e1": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "5efac1bfc0c4207f88bc815c444ed2fcd06b6bb29b78c159b791b33dfc73bbeb",
+      "episodes_sha256": "f2b7d264bbe02b6cac253cbd660b4d6fc19a46947f09f31875f83c30950b936f"
+    },
+    "strict-timed32-t035-validation": {
+      "sources": [
+        "agent.py",
+        "elite_noise_agent.py",
+        "evaluate.py",
+        "experiment.py",
+        "path_cost_agent.py",
+        "timed_goal_agent.py"
+      ],
+      "journal_sha256": "6f2b786bb1578655b1c132fc4744f3ef97148aa03af4e02d215074ee8bd3139f",
+      "episodes_sha256": "1b289ce9d1e25e1bf367bb6497e7858c077444499a898067d02f4aec0cc1431c"
+    }
+  }
+}
