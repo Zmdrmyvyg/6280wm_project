@@ -1,0 +1,1283 @@
+{
+  "midpoint": {
+    "module": "midpoint_policy_agent",
+    "class": "MidpointPolicyPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32
+    },
+    "description": "Use five midpoint integration steps for ten policy calls and rank each path by its closest approach to the subgoal."
+  },
+  "clean_prefix": {
+    "module": "clean_prefix_agent",
+    "class": "CleanPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 16,
+      "prefix_parents": 4,
+      "prefix_blocks": 2
+    },
+    "description": "Rank fresh trajectories, hold the best prefixes fixed and resample their suffixes. Choose by mean group cost."
+  },
+  "timed": {
+    "module": "timed_goal_agent",
+    "class": "TimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Rank independent policy proposals by closest approach and advance after 24 observation blocks without arrival."
+  },
+  "antithetic": {
+    "module": "antithetic_policy_agent",
+    "class": "AntitheticPolicyPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Pair each Gaussian policy input with its negative and rank the decoded paths with the timed planner."
+  },
+  "antithetic_feedback": {
+    "module": "antithetic_feedback_agent",
+    "class": "AntitheticFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "reliability": 0.45,
+      "bias_gain": 0.3
+    },
+    "description": "Pair opposite noise directions and adjust predicted goal distances with recent forecast errors."
+  },
+  "path_cost": {
+    "module": "path_cost_agent",
+    "class": "PathCostPlanningAgent",
+    "config": {
+      "candidates": 24,
+      "execute": 2,
+      "temperature": 0.5
+    },
+    "description": "Narrow the initial noise and score the closest predicted approach to the active subgoal."
+  },
+  "consensus": {
+    "module": "consensus_agent",
+    "class": "ConsensusPlanningAgent",
+    "config": {
+      "candidates": 16,
+      "consensus_top": 4,
+      "temperature": 1.0,
+      "terminal_weight": 1.0
+    },
+    "description": "Choose the policy proposal closest to the mean first block among the four best terminal scores."
+  },
+  "independent": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Sample independent proposals at temperature 0.35 and execute two blocks between replans."
+  },
+  "independent_cold": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.2,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Sample independent proposals at temperature 0.20."
+  },
+  "independent_warm": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.5,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Sample independent proposals at temperature 0.50."
+  },
+  "independent_step": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 1,
+      "policy_amp": true
+    },
+    "description": "Sample independent proposals at temperature 0.35 and replan every block."
+  },
+  "elite_consensus": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 1,
+      "policy_amp": true,
+      "consensus_top": 4
+    },
+    "description": "Replan every block and select by agreement among the four best path scores."
+  },
+  "elite_noise": {
+    "module": "elite_noise_agent",
+    "class": "EliteNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "refine_noise": 0.3
+    },
+    "description": "Spend part of the batch refining the initial noises of the best proposals."
+  },
+  "trajectory_continuation": {
+    "module": "trajectory_continuation_agent",
+    "class": "TrajectoryContinuationPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.26,
+      "upper_temperature": 0.72,
+      "execute": 2,
+      "policy_amp": true,
+      "score_horizon": 14,
+      "consensus_top": 1
+    },
+    "description": "Keep a suffix of the winning plan while live observations show progress toward the subgoal."
+  },
+  "diffusion_continuation": {
+    "module": "diffusion_continuation",
+    "class": "DiffusionContinuationPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "warm_candidates": 4,
+      "warm_steps": 4,
+      "execute": 1
+    },
+    "description": "Shift the last winner and denoise warm proposals from partway through the flow schedule."
+  },
+  "subgoal_replay": {
+    "module": "subgoal_replay_agent",
+    "class": "SubgoalReplayPlanningAgent",
+    "config": {
+      "candidates": 24,
+      "recovery_candidates": 8,
+      "temperature": 0.5,
+      "n_steps": 6,
+      "generate": 16,
+      "execute": 2
+    },
+    "description": "Retrieve paths that previously improved a stalled subgoal in the current episode."
+  },
+  "reference_proposal": {
+    "module": "reference_proposal_agent",
+    "class": "ReferenceProposalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "reference_candidates": 8,
+      "stall_blocks": 24,
+      "temperature": 0.35,
+      "execute": 2
+    },
+    "description": "Condition some proposals on nearby supplied subgoal images after a stall."
+  },
+  "appearance_cost": {
+    "module": "appearance_cost_agent",
+    "class": "AppearanceCostPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "appearance_weight": 0.6
+    },
+    "description": "Weight latent errors by how the encoder responds to desaturated subgoal images."
+  },
+  "structured_noise": {
+    "module": "structured_noise_agent",
+    "class": "StructuredNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Use separate wrist and finger noise scales and correlate neighboring action blocks."
+  },
+  "branching_policy": {
+    "module": "branching_policy_agent",
+    "class": "BranchingPolicyPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "branch_candidates": 8,
+      "branch_blocks": 3,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Sample suffixes from observations predicted after the best policy prefixes."
+  },
+  "timed_step": {
+    "module": "timed_goal_agent",
+    "class": "TimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 1,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Advance overdue subgoals after 24 observation blocks and replan every block."
+  },
+  "gap_timed_goal": {
+    "module": "gap_timed_goal_agent",
+    "class": "GapTimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Give larger jumps between consecutive latent subgoals more time."
+  },
+  "recovery_noise": {
+    "module": "recovery_noise_agent",
+    "class": "RecoveryNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Increase noise for part of the proposal batch when observed progress stalls."
+  },
+  "gap_recovery": {
+    "module": "gap_recovery_agent",
+    "class": "GapRecoveryPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Combine gap-dependent subgoal timeouts with broader proposals during stalls."
+  },
+  "memory_reconditioning": {
+    "module": "memory_reconditioning_agent",
+    "class": "MemoryReconditioningPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "recovery_candidates": 8
+    },
+    "description": "Denoise new proposals from successful earlier policy actions under the live observation."
+  },
+  "reachable_goal": {
+    "module": "reachable_goal_agent",
+    "class": "ReachableGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true
+    },
+    "description": "Check whether the same batch can reach a neighboring subgoal during a stall."
+  },
+  "chroma_goal": {
+    "module": "chroma_goal_agent",
+    "class": "ChromaGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Discount latent changes that persist when the subgoal images lose their color."
+  },
+  "inverse_guided": {
+    "module": "inverse_guided_agent",
+    "class": "InverseGuidedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "guided_candidates": 8,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "guide_after": 0,
+      "guide_noise": 0.45
+    },
+    "description": "Use the frozen inverse dynamics head to initialize some first action tokens."
+  },
+  "inverse_guided_late": {
+    "module": "inverse_guided_agent",
+    "class": "InverseGuidedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "guided_candidates": 8,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "guide_after": 10,
+      "guide_noise": 0.45
+    },
+    "description": "Activate inverse dynamics guidance only after ten blocks on a subgoal."
+  },
+  "inverse_consistency": {
+    "module": "inverse_consistency_agent",
+    "class": "InverseConsistencyPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Penalize disagreement between candidate actions and the inverse predictions for their imagined transitions."
+  },
+  "chroma_arrival": {
+    "module": "chroma_arrival_agent",
+    "class": "ChromaArrivalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Check color agreement in the frozen encoder before confirming subgoal arrival."
+  },
+  "policy_mode": {
+    "module": "policy_mode_agent",
+    "class": "PolicyModePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Reserve several proposals for low-noise starts, including the deterministic start."
+  },
+  "temporal_noise": {
+    "module": "temporal_noise_agent",
+    "class": "TemporalNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "memory_candidates": 12,
+      "retention": 0.75,
+      "shift": true
+    },
+    "description": "Shift successful policy noises forward and decode them again from the current observation."
+  },
+  "pyramid": {
+    "module": "timed_goal_agent",
+    "class": "TimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "lag": 1
+    },
+    "description": "Run the timed planner with a lag of one between adjacent denoising schedules."
+  },
+  "persistent": {
+    "module": "timed_goal_agent",
+    "class": "TimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "path_window": 2
+    },
+    "description": "Rank the closest pair of consecutive predicted embeddings against the active subgoal."
+  },
+  "latent_backtrack": {
+    "module": "latent_backtrack_agent",
+    "class": "LatentBacktrackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Retry a timed-out subgoal when the next one stops improving."
+  },
+  "reference_sensitivity": {
+    "module": "reference_sensitivity_agent",
+    "class": "ReferenceSensitivityPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "sensitivity_weight": 0.14
+    },
+    "description": "Emphasize encoder directions that respond to color and edge changes in the subgoal images."
+  },
+  "gradient_noise": {
+    "module": "gradient_noise_agent",
+    "class": "GradientNoisePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "gradient_candidates": 4,
+      "gradient_horizon": 8,
+      "gradient_rms": 0.06,
+      "gradient_every": 2
+    },
+    "description": "Differentiate a short imagined prefix to adjust a subset of policy input noises."
+  },
+  "path_relocalization": {
+    "module": "path_relocalization_agent",
+    "class": "PathRelocalizationPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Align recent observations to the ordered reference sequence before retrying a missed subgoal."
+  },
+  "stall_escape": {
+    "module": "stall_escape_agent",
+    "class": "StallEscapePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32
+    },
+    "description": "Reward paths that leave a recently visited latent region after progress stalls."
+  },
+  "gradient_context": {
+    "module": "gradient_context_agent",
+    "class": "GradientContextPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "gradient_candidates": 4,
+      "gradient_horizon": 8,
+      "gradient_every": 2,
+      "context_rms": 0.06
+    },
+    "description": "Use the world model to refine the policy conditioning latent for a few proposals."
+  },
+  "stalled_gradient": {
+    "module": "stalled_gradient_agent",
+    "class": "StalledGradientPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "gradient_candidates": 4,
+      "gradient_horizon": 8,
+      "gradient_every": 2,
+      "gradient_rms": 0.06,
+      "refine_after": 8
+    },
+    "description": "Apply gradient guidance to policy noise only during a plateau."
+  },
+  "appearance_connectivity": {
+    "module": "appearance_connectivity_agent",
+    "class": "AppearanceConnectivityPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32
+    },
+    "description": "Confirm arrival using the visible areas of connected color regions in both RGB views."
+  },
+  "policy_tail_continuation": {
+    "module": "policy_tail_continuation_agent",
+    "class": "PolicyTailContinuationPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "progress_fraction": 0.02,
+      "max_reuse": 3
+    },
+    "description": "Preserve blocks from the previous winner and generate a new tail with the frozen policy."
+  },
+  "reference_stride": {
+    "module": "reference_stride_agent",
+    "class": "ReferenceStridePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "reference_stride": 2,
+      "goal_timeout": 32
+    },
+    "description": "Visit every second reference image while keeping the first and last subgoals."
+  },
+  "residual_feedback": {
+    "module": "residual_feedback_agent",
+    "class": "ResidualFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "reliability": 0.45,
+      "bias_gain": 0.3
+    },
+    "description": "Adjust rollout rankings using forecast bias and reliability measured on executed actions."
+  },
+  "feedback_bias": {
+    "module": "residual_feedback_agent",
+    "class": "ResidualFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "reliability": 0.0,
+      "bias_gain": 0.3
+    },
+    "description": "Apply a recent forecast bias correction without changing reliability weights."
+  },
+  "feedback_reliability": {
+    "module": "residual_feedback_agent",
+    "class": "ResidualFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "reliability": 0.8,
+      "bias_gain": 0.0
+    },
+    "description": "Reduce the influence of unreliable coordinates without a bias correction."
+  },
+  "directional_feedback": {
+    "module": "directional_feedback_agent",
+    "class": "DirectionalFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "direction_weight": 0.35,
+      "direction_rank": 2,
+      "bias_gain": 0.3
+    },
+    "description": "Reduce the influence of correlated forecast errors along recent residual directions."
+  },
+  "deadline": {
+    "module": "deadline_agent",
+    "class": "DeadlinePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "deadline_weight": 0.2
+    },
+    "description": "Penalize lateness relative to the reference interval when ranking mirrored proposals."
+  },
+  "optimism_feedback": {
+    "module": "optimism_feedback_agent",
+    "class": "OptimismFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Penalize late predicted improvements after repeated shortfalls on executed prefixes."
+  },
+  "grasp_noise_memory": {
+    "module": "grasp_noise_memory_agent",
+    "class": "GraspNoiseMemoryPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "paired_fraction": 0.0
+    },
+    "description": "Reuse finger noise from earlier policy prefixes that made observed progress."
+  },
+  "low_rank_cem": {
+    "module": "low_rank_cem_agent",
+    "class": "LowRankCEMPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "recombined_candidates": 12
+    },
+    "description": "Fit a low-rank noise distribution to elite proposals and shift it forward at the next replan."
+  },
+  "prefix_support": {
+    "module": "prefix_support_agent",
+    "class": "PrefixSupportPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Score each executable prefix using outcomes of proposals with similar first blocks."
+  },
+  "flow_effort": {
+    "module": "flow_effort_agent",
+    "class": "FlowEffortPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "lag": 0,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "effort_weight": 0.12,
+      "paired_fraction": 0.0
+    },
+    "description": "Penalize excessive denoising effort on the blocks that will be executed."
+  },
+  "adaptive_commitment": {
+    "module": "adaptive_commitment_agent",
+    "class": "AdaptiveCommitmentPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 4,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Continue a plan for up to four blocks while its forecasts agree with observations."
+  },
+  "terminal_rescue": {
+    "module": "terminal_rescue_agent",
+    "class": "TerminalRescuePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Offer alternate policy motions after repeated stalls at the final subgoal."
+  },
+  "reference_progress": {
+    "module": "reference_progress_agent",
+    "class": "ReferenceProgressPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32,
+      "progress_weight": 0.35
+    },
+    "description": "Favor paths that advance along the direction of recent reference transitions."
+  },
+  "reference_tube": {
+    "module": "reference_tube_agent",
+    "class": "ReferenceTubePlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32
+    },
+    "description": "Score ordered progress between consecutive reference embeddings."
+  },
+  "reference_library": {
+    "module": "reference_library_agent",
+    "class": "ReferenceLibraryPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Sample and replay policy proposals conditioned on reference images from this episode."
+  },
+  "cadence_branch": {
+    "module": "cadence_branch_agent",
+    "class": "CadenceBranchPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "branch_after": 8
+    },
+    "description": "Try a later reference if forecasts show no sustained arrival at the active goal."
+  },
+  "confirmed_anchor": {
+    "module": "confirmed_anchor_agent",
+    "class": "ConfirmedAnchorPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true
+    },
+    "description": "Temporarily aim for the successor of a recently confirmed reference during a stall."
+  },
+  "action_continuity": {
+    "module": "action_continuity_agent",
+    "class": "ActionContinuityPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "continuity_weight": 0.15,
+      "progress_fraction": 0.05
+    },
+    "description": "Penalize jumps in the next action while the current plan is making progress."
+  },
+  "discounted_progress": {
+    "module": "discounted_progress_agent",
+    "class": "DiscountedProgressPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 32,
+      "terminal_discount": 0.72
+    },
+    "description": "Give earlier predicted improvements more weight than later ones."
+  },
+  "checkpoint_metric": {
+    "module": "checkpoint_metric_agent",
+    "class": "CheckpointMetricTimedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "strength": 1.0
+    },
+    "description": "Scale latent distances with statistics from the released checkpoint."
+  },
+  "mixed_solver": {
+    "module": "mixed_solver_agent",
+    "class": "MixedSolverPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "midpoint_candidates": 16
+    },
+    "description": "Split proposals between Euler and midpoint integration with the same policy call count."
+  },
+  "warped_midpoint": {
+    "module": "warped_midpoint_agent",
+    "class": "WarpedMidpointPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "early_refinement": true
+    },
+    "description": "Use shorter midpoint intervals during the high-noise part of denoising."
+  },
+  "progress_switch": {
+    "module": "progress_switch_agent",
+    "class": "ProgressSwitchPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "switch_quarter": 2
+    },
+    "description": "Start with conditional prefix ranking and switch to midpoint after confirmed halfway progress."
+  },
+  "midpoint_to_timed": {
+    "module": "midpoint_to_timed_agent",
+    "class": "MidpointToTimedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10
+    },
+    "description": "Start with midpoint and switch to timed Euler sampling after confirmed halfway progress."
+  },
+  "staged_feedback": {
+    "module": "staged_feedback_agent",
+    "class": "StagedFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "reliability": 0.45,
+      "bias_gain": 0.3,
+      "residual_decay": 0.85,
+      "minimum_observations": 4,
+      "paired_fraction": 1.0,
+      "log_switches": true
+    },
+    "description": "Start with midpoint, switch to Euler and enable mirrored sampling with feedback late in the episode."
+  },
+  "late_suffix_mirroring": {
+    "module": "late_suffix_mirroring_agent",
+    "class": "LateSuffixMirroringPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "n_steps": 10,
+      "log_switches": true
+    },
+    "description": "Pair the noise in unexecuted suffixes after a late confirmed arrival."
+  },
+  "forecast_gated_prefix": {
+    "module": "forecast_gated_prefix_agent",
+    "class": "ForecastGatedPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true
+    },
+    "description": "Test alternate suffixes when forecast errors indicate that the prefixes are distinguishable."
+  },
+  "forecast_handoff": {
+    "module": "forecast_handoff_agent",
+    "class": "ForecastHandoffPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "tie_fraction": 0.15,
+      "log_handoffs": true
+    },
+    "description": "Break ties using agreement with the upcoming blocks of a reliable previous plan."
+  },
+  "warm_suffix": {
+    "module": "warm_suffix_agent",
+    "class": "WarmSuffixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "warm_candidates": 8,
+      "log_warm": true
+    },
+    "description": "Denoise successful plan suffixes again from the current observation."
+  },
+  "early_detour_commitment": {
+    "module": "early_detour_commitment_agent",
+    "class": "EarlyDetourCommitmentPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24
+    },
+    "description": "Follow an early detour in a winning trajectory after live observations confirm its forecast."
+  },
+  "executed_prefix_context": {
+    "module": "executed_prefix_context_agent",
+    "class": "ExecutedPrefixContextPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "history_candidates": 8
+    },
+    "description": "Condition eight proposals on a prior observation and its two executed action blocks."
+  },
+  "executed_prefix_horizon": {
+    "module": "executed_prefix_context_agent",
+    "class": "ExecutedPrefixContextPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "history_candidates": 0
+    },
+    "description": "Use the same forecast horizon as the executed-history planner with fresh proposals only."
+  },
+  "midpoint_then_clean_prefix": {
+    "module": "midpoint_then_clean_prefix_agent",
+    "class": "MidpointThenCleanPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "n_steps": 10,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "switch_quarter": 2,
+      "log_switches": true
+    },
+    "description": "Start with midpoint and switch to conditional prefix ranking after confirmed halfway progress."
+  },
+  "history_then_clean_prefix": {
+    "module": "history_then_clean_prefix_agent",
+    "class": "HistoryThenCleanPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "n_steps": 10,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "switch_quarter": 2,
+      "history_candidates": 8,
+      "log_switches": true
+    },
+    "description": "Condition some early proposals on executed actions and later switch to conditional prefix ranking."
+  },
+  "history_root_completion": {
+    "module": "history_root_completion_agent",
+    "class": "HistoryRootCompletionPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "policy_amp": true,
+      "goal_timeout": 24,
+      "initial_candidates": 16,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "history_roots": 4,
+      "warm_roots": 20
+    },
+    "description": "Complete promising prefixes from both fresh proposals and proposals conditioned on history."
+  },
+  "wide_opening_clean_prefix": {
+    "module": "wide_opening_clean_prefix_agent",
+    "class": "WideOpeningCleanPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "n_steps": 10,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "switch_quarter": 2,
+      "log_switches": true
+    },
+    "description": "Start with 24 fresh paths and eight completions, then split the budget equally."
+  },
+  "wrist_search": {
+    "module": "wrist_search_agent",
+    "class": "WristSearchPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "anchors": 16,
+      "execute": 1
+    },
+    "diagnostic": true,
+    "description": "Test direct wrist corrections around frozen-policy anchors. This diagnostic changes the policy actions."
+  },
+  "grasp_memory": {
+    "module": "grasp_memory_agent",
+    "class": "GraspMemoryPlanningAgent",
+    "config": {
+      "candidates": 8,
+      "execute": 2,
+      "first_lift_deadline": 24
+    },
+    "archive": true,
+    "description": "Transfer a policy grasp using calibrated stereo estimates and scripted placement actions."
+  },
+  "rgb_recovery": {
+    "module": "rgb_recovery_agent",
+    "class": "RGBRecoveryPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "recovery_after": 30,
+      "recovery_cooldown": 24
+    },
+    "archive": true,
+    "description": "Use calibrated stereo estimates and scripted actions to recover a stalled grasp."
+  },
+  "checkpoint_metric_graph": {
+    "module": "single_solver_graph_agent",
+    "class": "GraphCheckpointMetricTimedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "strength": 1.0,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for checkpoint metric."
+  },
+  "executed_prefix_context_graph": {
+    "module": "executed_prefix_graph_agent",
+    "class": "GraphExecutedPrefixContextPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "history_candidates": 8,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for executed prefix context."
+  },
+  "history_then_clean_prefix_graph": {
+    "module": "history_then_clean_graph_agent",
+    "class": "GraphHistoryThenCleanPrefixPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 16,
+      "temperature": 0.35,
+      "execute": 2,
+      "n_steps": 10,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "prefix_parents": 4,
+      "prefix_blocks": 2,
+      "switch_quarter": 2,
+      "history_candidates": 8,
+      "log_switches": true,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for history then clean prefix."
+  },
+  "late_suffix_mirroring_graph": {
+    "module": "single_solver_graph_agent",
+    "class": "GraphLateSuffixMirroringPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "log_switches": true,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for late suffix mirroring."
+  },
+  "midpoint_graph": {
+    "module": "single_solver_graph_agent",
+    "class": "GraphMidpointPolicyPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for midpoint."
+  },
+  "midpoint_to_timed_graph": {
+    "module": "phase_graph_agent",
+    "class": "GraphMidpointToTimedPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for midpoint to timed."
+  },
+  "staged_feedback_graph": {
+    "module": "phase_graph_agent",
+    "class": "GraphStagedFeedbackPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "reliability": 0.45,
+      "bias_gain": 0.3,
+      "residual_decay": 0.85,
+      "minimum_observations": 4,
+      "paired_fraction": 1.0,
+      "log_switches": true,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for staged feedback."
+  },
+  "timed_graph": {
+    "module": "single_solver_graph_agent",
+    "class": "GraphTimedGoalPlanningAgent",
+    "config": {
+      "candidates": 32,
+      "initial_candidates": 32,
+      "temperature": 0.35,
+      "execute": 2,
+      "goal_timeout": 24,
+      "policy_amp": true,
+      "n_steps": 10,
+      "cuda_graph": true
+    },
+    "description": "Use CUDA graph replay for timed."
+  }
+}

@@ -1,0 +1,498 @@
+{
+  "full-feedback-antithetic-feedback32": {
+    "episodes": 900,
+    "unique_scene_seed_pairs": 900,
+    "scenes": 300,
+    "peak_mean": 2.132222222222222,
+    "required_peak_sum": 2250,
+    "target_met": false,
+    "maximum_candidates": 32,
+    "final_mean": 1.6177777777777778,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "original_grasp_memory_archive_verified": true,
+    "original_grasp_memory_peak_sum": 3235,
+    "current_boot_estimated_usd": 20.59908472222222,
+    "peak_sum": 1919,
+    "peak_histogram": {
+      "0": 130,
+      "1": 161,
+      "2": 235,
+      "3": 208,
+      "4": 166
+    },
+    "paired_changes": {
+      "-4": 15,
+      "-3": 42,
+      "-2": 81,
+      "-1": 188,
+      "0": 276,
+      "1": 174,
+      "2": 80,
+      "3": 36,
+      "4": 8
+    },
+    "peak_transition_rates": [
+      0.8555555555555555,
+      0.7909090909090909,
+      0.6141215106732348,
+      0.44385026737967914
+    ],
+    "lift_but_no_placement": 73,
+    "selected_validation_verified": "outputs/feedback-antithetic-feedback32-validation/report.json",
+    "validation_replay": {
+      "pairs": 48,
+      "peak_changes": {
+        "-4": 1,
+        "-2": 7,
+        "-1": 12,
+        "0": 20,
+        "1": 5,
+        "2": 1,
+        "3": 2
+      },
+      "identical_stage_steps": 4
+    },
+    "policy_provenance_smoke_verified": "outputs/full-feedback-antithetic-feedback32/policy-provenance.json",
+    "policy_provenance": {
+      "scene": null,
+      "device": "cpu",
+      "replayed_initial_frame": false,
+      "simulator_episodes_run": 0,
+      "official_evaluator_source_verified": true,
+      "release_assets_verified": true,
+      "frozen_parameter_versions_verified": true,
+      "mirror_pairs_verified": 16,
+      "unchanged_executed_policy_blocks_verified": 6,
+      "policy_forward_batch_sizes": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "world_model_rollout_batch_sizes": [
+        32,
+        32,
+        32
+      ],
+      "selected_plan_indices": [
+        12,
+        3,
+        29
+      ],
+      "fixture": "synthetic RGB with one fixed reference and a repeated live observation",
+      "policy_seed": 0,
+      "replans_verified": 3,
+      "feedback_replans": [
+        {
+          "observations": 4,
+          "max_absolute_score_change": 1.769012451171875
+        }
+      ],
+      "mirror_pairs_per_replan": 16,
+      "archived_and_live_sources_verified": true
+    }
+  },
+  "full-feedback-antithetic32": {
+    "episodes": 900,
+    "unique_scene_seed_pairs": 900,
+    "scenes": 300,
+    "peak_mean": 2.1144444444444446,
+    "required_peak_sum": 2250,
+    "target_met": false,
+    "maximum_candidates": 32,
+    "final_mean": 1.5755555555555556,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "original_grasp_memory_archive_verified": true,
+    "original_grasp_memory_peak_sum": 3235,
+    "current_boot_estimated_usd": 16.170736944444442,
+    "peak_sum": 1903,
+    "peak_histogram": {
+      "0": 121,
+      "1": 167,
+      "2": 242,
+      "3": 228,
+      "4": 142
+    },
+    "paired_changes": {
+      "-4": 11,
+      "-3": 41,
+      "-2": 94,
+      "-1": 186,
+      "0": 289,
+      "1": 156,
+      "2": 77,
+      "3": 31,
+      "4": 15
+    },
+    "peak_transition_rates": [
+      0.8655555555555555,
+      0.785622593068036,
+      0.6045751633986928,
+      0.3837837837837838
+    ],
+    "lift_but_no_placement": 70,
+    "selected_validation_verified": "outputs/feedback-antithetic32-validation/report.json",
+    "validation_replay": {
+      "pairs": 48,
+      "peak_changes": {
+        "-4": 1,
+        "-3": 2,
+        "-2": 5,
+        "-1": 14,
+        "0": 15,
+        "1": 7,
+        "2": 4
+      },
+      "identical_stage_steps": 5
+    },
+    "policy_provenance_smoke_verified": "outputs/full-feedback-antithetic32/policy-provenance.json",
+    "policy_provenance": {
+      "scene": 100035,
+      "device": "cpu",
+      "replayed_initial_frame": true,
+      "simulator_episodes_run": 0,
+      "official_evaluator_source_verified": true,
+      "release_assets_verified": true,
+      "frozen_parameter_versions_verified": true,
+      "mirror_pairs_verified": 16,
+      "unchanged_executed_policy_blocks_verified": 2,
+      "policy_forward_batch_sizes": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "world_model_rollout_batch_sizes": [
+        32
+      ],
+      "selected_plan_indices": [
+        29
+      ]
+    }
+  },
+  "full-feedback-clean-prefix32": {
+    "episodes": 900,
+    "unique_scene_seed_pairs": 900,
+    "scenes": 300,
+    "peak_mean": 2.2055555555555557,
+    "required_peak_sum": 2250,
+    "target_met": false,
+    "maximum_candidates": 32,
+    "final_mean": 1.6677777777777778,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "original_grasp_memory_archive_verified": true,
+    "original_grasp_memory_peak_sum": 3235,
+    "current_boot_estimated_usd": 35.79942527777777,
+    "peak_sum": 1985,
+    "peak_histogram": {
+      "0": 119,
+      "1": 123,
+      "2": 259,
+      "3": 252,
+      "4": 147
+    },
+    "paired_changes": {
+      "-4": 13,
+      "-3": 35,
+      "-2": 87,
+      "-1": 165,
+      "0": 292,
+      "1": 169,
+      "2": 97,
+      "3": 31,
+      "4": 11
+    },
+    "peak_transition_rates": [
+      0.8677777777777778,
+      0.8425096030729834,
+      0.6063829787234043,
+      0.3684210526315789
+    ],
+    "lift_but_no_placement": 72,
+    "selected_validation_verified": "outputs/feedback-clean-prefix32-validation/report.json",
+    "validation_replay": {
+      "pairs": 48,
+      "peak_changes": {
+        "-3": 1,
+        "-2": 5,
+        "-1": 13,
+        "0": 17,
+        "1": 8,
+        "2": 3,
+        "3": 1
+      },
+      "identical_stage_steps": 9
+    },
+    "policy_provenance_smoke_verified": "outputs/full-feedback-clean-prefix32/policy-provenance.json",
+    "policy_provenance": {
+      "scope": "Release fixture replay of the unmodified step with passive observations of model calls. Both emitted controls are literal blocks of the original sampled parent after official clipping.",
+      "scene": 100035,
+      "device": "cuda",
+      "release_sha256": {
+        "policy": "8e1e0cea81ab55d0b2223ea28fa70c429227522f2543b98c43f3ae05048788f3",
+        "world_model": "26590118c9cb38e6af88248a3379c6622c89160d605d68e7d48f586527e821aa",
+        "goals": "806baf20fe85e4e48a071e97625624ac704a4cb5c1b1a2a98f6384ab134fa965",
+        "simulator_assets": "949f761f29baf1f4707d80ac4ca71d3359074d5ef8b432f763e3e42b5807cb5e"
+      },
+      "frozen_parameters_and_asset_hashes_verified": true,
+      "candidate_trajectories_per_search": 32,
+      "rollout_sizes": [
+        [
+          16,
+          16
+        ],
+        [
+          16,
+          16
+        ]
+      ],
+      "policy_batch_sizes": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "conditional_prefixes_byte_exact": true,
+      "executed_policy_blocks_verified": 2,
+      "selected_candidate": 4,
+      "fixture_source_sha256": "9aad797583e0842aa367663fa15fcf7f3b9632746877a56030132182c847aa78",
+      "simulator_episodes_added": 0,
+      "actions_sha256": "75fb4616e32321090d744dca98e5901c768fbe41c1d45a6a39f7ce2158a1d77b"
+    }
+  },
+  "full-feedback-midpoint32": {
+    "episodes": 900,
+    "unique_scene_seed_pairs": 900,
+    "scenes": 300,
+    "peak_mean": 2.2822222222222224,
+    "required_peak_sum": 2250,
+    "target_met": false,
+    "maximum_candidates": 32,
+    "final_mean": 1.7055555555555555,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "original_grasp_memory_archive_verified": true,
+    "original_grasp_memory_peak_sum": 3235,
+    "current_boot_estimated_usd": 26.81431666666667,
+    "peak_sum": 2054,
+    "peak_histogram": {
+      "0": 94,
+      "1": 131,
+      "2": 262,
+      "3": 253,
+      "4": 160
+    },
+    "paired_changes": {
+      "-4": 5,
+      "-3": 32,
+      "-2": 72,
+      "-1": 176,
+      "0": 314,
+      "1": 157,
+      "2": 92,
+      "3": 40,
+      "4": 12
+    },
+    "peak_transition_rates": [
+      0.8955555555555555,
+      0.8374689826302729,
+      0.6118518518518519,
+      0.387409200968523
+    ],
+    "lift_but_no_placement": 58,
+    "selected_validation_verified": "outputs/feedback-midpoint32-confirmation/report.json",
+    "validation_replay": {
+      "pairs": 48,
+      "peak_changes": {
+        "-4": 1,
+        "-3": 1,
+        "-2": 5,
+        "-1": 11,
+        "0": 20,
+        "1": 6,
+        "2": 4
+      },
+      "identical_stage_steps": 4
+    },
+    "selected_replication_verified": "outputs/feedback-midpoint32-replication/report.json",
+    "replication_replay": {
+      "pairs": 48,
+      "peak_changes": {
+        "-2": 3,
+        "-1": 5,
+        "0": 26,
+        "1": 9,
+        "2": 3,
+        "3": 2
+      },
+      "identical_stage_steps": 2
+    },
+    "paired_selection_evidence": {
+      "episodes": 96,
+      "peak_sum": 225,
+      "timed_peak_sum": 197,
+      "paired_gain": 0.2916666666666667
+    },
+    "policy_provenance_smoke_verified": "outputs/full-feedback-midpoint32/policy-provenance.json",
+    "policy_provenance": {
+      "device": "cpu",
+      "fixture": "repeated synthetic RGB, one synthetic reference",
+      "simulator_episodes_run": 0,
+      "pinned_asset_hashes_verified": true,
+      "frozen_parameter_versions_verified": true,
+      "policy_forward_times": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "policy_calls_per_decision": 10,
+      "frozen_policy_plans_per_decision": 32,
+      "world_model_rollout_batch_sizes": [
+        32,
+        32
+      ],
+      "selected_plan_indices": [
+        1,
+        16
+      ],
+      "unchanged_executed_policy_blocks_verified": 4
+    }
+  },
+  "full-grasp-memory": {
+    "episodes": 900,
+    "unique_pairs": 900,
+    "scenes": 300,
+    "peak_sum": 3235,
+    "peak_mean": 3.5944444444444446,
+    "per_seed_peak_sums": {
+      "0": 1085,
+      "2": 1079,
+      "3": 1071
+    },
+    "peak_histogram": {
+      "0": 3,
+      "1": 7,
+      "2": 49,
+      "3": 234,
+      "4": 607
+    },
+    "final_mean": 3.35,
+    "successes": 540,
+    "maximum_candidates": 8,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "full_run_wall_seconds": 7666.41983019,
+    "matched_timing": {
+      "pairs": 4,
+      "baseline_ms_per_block": 483.8440111420613,
+      "planner_ms_per_block": 16.305160807778606
+    },
+    "current_boot_estimated_usd": 2.2020697222222223
+  },
+  "full-policy-only": {
+    "episodes": 900,
+    "unique_scene_seed_pairs": 900,
+    "scenes": 300,
+    "peak_sum": 1981,
+    "peak_mean": 2.201111111111111,
+    "required_peak_sum": 2250,
+    "target_met": false,
+    "peak_histogram": {
+      "0": 118,
+      "1": 143,
+      "2": 226,
+      "3": 266,
+      "4": 147
+    },
+    "four_box_peaks": 147,
+    "per_seed_peak_sums": {
+      "0": 658,
+      "2": 647,
+      "3": 676
+    },
+    "final_mean": 1.6211111111111112,
+    "lift_but_no_placement": 65,
+    "maximum_candidates": 32,
+    "frozen_hashes_verified": true,
+    "recorded_source_verified": true,
+    "course_checkout_tracked_files_clean": true,
+    "original_grasp_memory_archive_verified": true,
+    "original_grasp_memory_peak_sum": 3235,
+    "historical_continuation128_same_cases_mean": 2.0,
+    "run_seconds": 22229.382854225998,
+    "current_boot_estimated_usd": 9.580734722222221
+  }
+}
