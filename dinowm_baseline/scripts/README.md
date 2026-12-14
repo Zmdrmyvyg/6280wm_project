@@ -225,12 +225,12 @@ times the `agent_s` of the course planner, which is 31.9 s here:
 | + `rank` (16 candidates) | DINO-WM | 36.8 s | 1.15 | 5 ms | 74 ms | 24 ms |
 | + `rank32+1` (32 and the previous winner) | Her Fourier | 37.6 s | 1.18 | 5 ms | 83 ms | 17 ms |
 | + `rank64+1` | Her Fourier | 54.2 s | 1.70 | 5 ms | 118 ms | 28 ms |
-| + `rank128+1` | Her Fourier | 85.3 s | 2.67 | 5 ms | 193 ms | 40 ms |
+| + `rank128+1` | Her Fourier | 85.2 s | 2.67 | 5 ms | 193 ms | 40 ms |
 | + her `cem` | Her Fourier | 37.6 s | 1.18 | 5 ms | 37 ms | 63 ms |
 | + her `cem` | DINO-WM | 52.3 s | 1.64 | 5 ms | 37 ms | 104 ms |
-| + her `sqp` | Her Fourier | 81.8 s | 2.56 | 5 ms | 36 ms | 188 ms |
+| + her `sqp` | Her Fourier | 81.4 s | 2.55 | 5 ms | 36 ms | 188 ms |
 | + her `sqp` | DINO-WM (autodiff) | 312.4 s | 9.79 | 5 ms | 36 ms | 829 ms |
-| + her `sqp_tvlqr` | Her Fourier | 110.1 s | 3.45 | 5 ms | 36 ms | 267 ms |
+| + her `sqp_tvlqr` | Her Fourier | 109.6 s | 3.43 | 5 ms | 36 ms | 267 ms |
 
 With the same planner, the planner's share is 1.7 times shorter with the Fourier model under
 `rank` and `cem` and 4.4 times shorter under `sqp` (whole agent: 1.1, 1.4 and 3.8 times). `sqp`
@@ -290,9 +290,9 @@ first 300 episodes, by noise: 0: 2.920, 0.2: 2.987, 0.3: 3.047, 0.4: 2.923, 0.5:
 0.3 her planners on her Fourier model add nothing to the policy alone (900 episodes, paired):
 CEM 2.972 (-0.052, -0.116 to 0.011), SQP 3.032 (+0.008, -0.058 to 0.076), SQP + TVLQR 3.022
 (-0.002, -0.068 to 0.066; 893 of 900 episodes end as under SQP); `rank` on the first 300 is
-0.150 below (-0.287 to -0.017). Agent time alone on GPU 1 as above: policy 13.0 s (0.41 of the
-course planner), CEM 34.9 s (1.09), SQP 64.4 s (2.02), SQP + TVLQR 86.2 s (2.70, so within the
-limit at this noise). Other sampling changes at noise 0.3, first 300 episodes against 3.047:
+0.150 below (-0.287 to -0.017). Agent time alone on GPU 1 as above, for a full episode: policy 14.9 s (0.47 of
+the course planner), CEM 37.0 s (1.16), SQP 79.2 s (2.48), SQP + TVLQR 106.1 s (3.33, over the
+limit at this noise too). Other sampling changes at noise 0.3, first 300 episodes against 3.047:
 20 Euler steps (`STEPS=20`) 2.937 (-0.110, -0.243 to 0.020), goal guidance 1.5 (`GUIDANCE=1.5`)
 2.993 (-0.053, -0.187 to 0.077), each step the mean of the blocks the last 3 samples planned
 for it (`SMOOTH=3`) 3.050 (+0.003, -0.133 to 0.133; 4 boxes in 43.0% against 37.3%, 3 or
@@ -304,7 +304,12 @@ alone, `--configs '{"noise": 0.3}'`; `data/logs/.official_run.sh`, 46 minutes wi
 both GPUs). Its reports, in `data/eval_official/`: `mean_max_placed` 3.003, 3.017 and 3.053 for
 sample seeds 0, 2 and 3, average 3.024, with the same `max_placed` as the run above in all 900
 episodes (896 identical in every field). Their `agent_s` (57.7 s) is with 24 episodes sharing
-the GPUs.
+the GPUs. The submitted SQP (2026-12-13/14, commit 53a074e, `--configs '{"planner": "sqp", "noise":
+0.3}'` with `--world-model checkpoints/wm.pt`; `data/logs/.official_sqp_run.sh`, 11.1 hours with one
+worker on each GPU): reports in `data/eval_official_sqp/`, `mean_max_placed` 3.050, 2.987 and 3.057,
+average 3.031, mean `agent_s` 79.1 s; against `eval_pipeline/fourier/sqp_noise0.3`, 897 of the 900
+episodes are identical in every field and 899 reach the same `max_placed` (scene 100631, seed 0: 1
+box here, 2 there).
 
 Training (`train_cls.py`): the course's train split, validation on its val split; latents and
 actions z-scored with the statistics in her `policy.pt`; predictor and optimizer as in

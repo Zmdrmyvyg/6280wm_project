@@ -1,7 +1,8 @@
 # Goal-policy improvements, planner comparisons and the DINO-WM baseline
 
-Everything is in this folder, except the submitted configuration (commit a4e5bbe, merged here:
-a `noise` option in `policy/`, `world_model/encoder.py` loading `encoder.pt` under transformers 5,
+Everything is in this folder, except the submitted configuration (commits a4e5bbe and 53a074e,
+merged here: a `noise` option in `policy/` and `planner/controller.py`, goal frames encoded on reset
+when no goal cache is given, `world_model/encoder.py` loading `encoder.pt` under transformers 5,
 `scripts/evaluate_official.py`) and its reports in `../results/official/`. It extends branch
 `dinowm-baseline` (the DINO-WM world model and the plain flow-matching policy are the same files).
 
@@ -10,15 +11,19 @@ of standard deviation 0.3 instead of 1, reaches **3.024 mean boxes** over the 90
 episodes (2.422 at 1). No retraining, no extra data, the same compute per decision. With the
 lower noise, the planners on the Fourier model no longer add anything: SQP reaches 3.032
 (+0.008 over the policy alone, 95% interval -0.058 to 0.076), SQP + TVLQR 3.022, CEM 2.972,
-`rank` less.
+`rank` less. We submit SQP at noise 0.3, the best mean boxes among our configurations and the best
+that uses the world model, within the compute limit (2.48 times the course planner).
 
-**Official reports:** the course's `evaluate.py` run through `scripts/evaluate_official.py` at
-a4e5bbe (command in `../README.md`) gives `mean_max_placed` 3.003, 3.017 and 3.053 for sample
-seeds 0, 2 and 3, average **3.024**; `../results/official/` holds its three JSON reports. All 900
+**Official reports:** the course's `evaluate.py` run through `scripts/evaluate_official.py`
+(commands in `../README.md`) gives, for the submitted SQP at 53a074e, `mean_max_placed` 3.050,
+2.987 and 3.057 for sample seeds 0, 2 and 3, average **3.031**, with a mean `agent_s` of 79.1 s per
+episode (one episode per GPU); 897 of the 900 episodes match our `evaluate_pipeline.py` run in every
+field and 899 in `max_placed`. For the policy alone at a4e5bbe it gives 3.003, 3.017 and 3.053,
+average **3.024**; `../results/official/` holds all six JSON reports. For the policy alone, all 900
 episodes have the same `max_placed` as in our `evaluate_pipeline.py` run, 896 match in every
 field (4 differ by a few grasp or lift steps, run-to-run floating-point differences). The
 `agent_s` in these reports (57.7 s per episode) was measured with 24 episodes sharing two GPUs;
-alone it is 13.0 s, 0.41 times the course planner (table at the end).
+alone it is 14.9 s for a full episode, 0.47 times the course planner (table at the end).
 
 | File | What it is |
 |---|---|
@@ -27,6 +32,7 @@ alone it is 13.0 s, 0.41 times the course planner (table at the end).
 | `compare_runs.py` | Summary of a run and paired comparisons with others over the episodes they share (95% interval from resampling scenes). |
 | `collect_rollouts.py`, `finetune_policy.py` | Self-imitation: run the goal policy on training-split scenes, fine-tune it on the segments in which it stacked a box. |
 | `encode_cls.py`, `train_cls.py`, `compare_prediction.py` | The DINO-WM baseline: encoder, predictor and training, prediction error against the Fourier model. |
+| `report_figures.py` | The report's figures (planners, compute, stages, prediction) from these results. |
 | `agent.py`, `convert.py`, `evaluate.py`, `frames.py`, `train.py` | An earlier patch-level DINO-WM with the course policy (reference only). |
 | `checkpoints/dinowm_cls.pt` | DINO-WM predictor on the 768-D latents (stable-worldmodel's `CausalPredictor`, 6 layers, 3 history frames, 19.4 M parameters), course demonstrations only. Validation loss 0.1749. |
 | `checkpoints/base_fm_policy.pt.part-*` | Plain flow-matching policy (`policy.train_base` defaults, no goal input), EMA weights of step 90,000. |
@@ -170,19 +176,23 @@ More runs (`rank`, SQP + TVLQR, rendering) are in `scripts/README.md`.
 ### Agent time
 
 Each agent alone on one RTX A6000, the first benchmark scene with seeds 0, 2, 3
-(`scripts/time_planners.sh`). The rules allow 3 times the course planner, 95.7 s per episode
-here; all noise-0.3 entries above are within it.
+(`scripts/time_planners.sh`), scaled to a full episode of 359 decisions: an episode that
+succeeds ends early, with fewer decisions (`agent_s` x 359 / ceil(steps / 5)). The rules allow 3
+times the course planner, 95.7 s per episode here; SQP + TVLQR is over it at both noise levels.
 
-| Agent | World model | `agent_s` per episode, noise 1 | Noise 0.3 | Times the course planner |
+| Agent | World model | `agent_s` per full episode, noise 1 | Noise 0.3 | Times the course planner |
 |---|---|---|---|---|
 | Course planner (16 candidates) | Course JEPA | 31.9 s | | 1.00 |
-| `policy.pt` alone | - | 15.3 s | 13.0 s | 0.48, 0.41 |
+| `policy.pt` alone | - | 15.3 s | 14.9 s | 0.48, 0.47 |
 | + `rank` (16 samples) | Fourier | 32.9 s | | 1.03 |
-| + CEM | Fourier | 37.6 s | 34.9 s | 1.18, 1.09 |
+| + CEM | Fourier | 37.6 s | 37.0 s | 1.18, 1.16 |
 | + CEM | DINO-WM | 52.3 s | | 1.64 |
-| + SQP | Fourier | 81.8 s | 64.4 s | 2.56, 2.02 |
+| + SQP | Fourier | 81.4 s | 79.2 s | 2.55, 2.48 |
 | + SQP | DINO-WM | 312.4 s | | 9.79 |
-| + SQP + TVLQR | Fourier | 110.1 s | 86.2 s | 3.45, 2.70 |
+| + SQP + TVLQR | Fourier | 109.6 s | 106.1 s | 3.43, 3.33 |
+
+Unscaled, as the course's reports average it over the episodes, the three timed episodes at
+noise 0.3 take 13.0 s (policy alone), 34.9 s (CEM), 64.4 s (SQP) and 86.2 s (SQP + TVLQR).
 
 ### To disclose
 
