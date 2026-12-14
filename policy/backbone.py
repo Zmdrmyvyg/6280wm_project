@@ -87,7 +87,10 @@ class Block(nn.Module):
         nn.init.zeros_(self.ada[-1].bias)
 
     def forward(self, x, c, mask):
-        s1, g1, a1, s2, g2, a2 = self.ada(c).chunk(6, -1)
+        return self.forward_modulated(x, self.ada(c), mask)
+
+    def forward_modulated(self, x, modulation, mask):
+        s1, g1, a1, s2, g2, a2 = modulation.chunk(6, -1)
         b, n, d = x.shape
         h = modulate(self.norm1(x), s1, g1)
         q, k, v = self.qkv(h).view(b, n, 3, self.heads, d//self.heads).permute(2, 0, 3, 1, 4)

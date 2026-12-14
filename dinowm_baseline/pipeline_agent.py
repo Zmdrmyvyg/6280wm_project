@@ -12,6 +12,7 @@ PlannerAgent(policy=...) plans around that policy instead of her goal policy.
 
 Import after putting the 6280wm_project checkout on sys.path (see evaluate_pipeline.py).
 """
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +31,6 @@ from world_model.count_readout import load as load_count
 from world_model.model import StackFourier
 
 from dinowm_baseline.encode_cls import DIM, build_encoder
-from dinowm_baseline.train_cls import ACTION_DIM, ClsDinoWM
 
 
 class PublicEncoder(torch.nn.Module):
@@ -46,7 +46,12 @@ class PublicEncoder(torch.nn.Module):
 
 def _runtime(agent, repo, device):
     """What her agents set up once the policy is loaded; only the encoder's source differs."""
-    agent.encoder = PublicEncoder(repo, device)
+    encoder_path = Path(repo)/'checkpoints/encoder.pt'
+    if encoder_path.is_file() and sha256(encoder_path.read_bytes()).hexdigest() == agent.info.get('encoder_sha256'):
+        from world_model.encoder import FrozenVisual
+        agent.encoder = FrozenVisual(encoder_path, device)
+    else:
+        agent.encoder = PublicEncoder(repo, device)
     agent.device, agent._device_type, agent._amp_dtype = str(device), torch.device(device).type, amp_dtype()
     agent.z_mean = torch.tensor(agent.info['z_mean'], device=device)
     agent.z_std = torch.tensor(agent.info['z_std'], device=device)
@@ -135,6 +140,7 @@ class DinoWM:
     """
 
     def __init__(self, path, device='cuda'):
+        from dinowm_baseline.train_cls import ClsDinoWM
         blob = torch.load(path, map_location='cpu', weights_only=True)
         self.model = ClsDinoWM(**blob['config']).to(device).eval().requires_grad_(False)
         self.model.load_state_dict(blob['state_dict'])
@@ -153,7 +159,7 @@ class DinoWM:
 
     def blocks_of(self, native):
         """(..., 5n, 25) raw controls -> (..., n, 125) normalized action blocks."""
-        return (native.reshape(*native.shape[:-2], -1, ACTION_DIM)-self.block_mean)/self.block_std
+        return (native.reshape(*native.shape[:-2], -1, self.block_mean.numel())-self.block_mean)/self.block_std
 
     def record(self, z, block):
         """Call once per executed step with that step's latent and its (5, 25) raw controls."""
@@ -168,7 +174,7 @@ class DinoWM:
         if single:
             z, native = z[None], native[None]
         n = len(z)
-        context, past = z[:, None], z.new_zeros(n, 0, ACTION_DIM)
+        context, past = z[:, None], z.new_zeros(n, 0, self.block_mean.numel())
         if self.frames:
             context = torch.cat([torch.stack(self.frames)[None].expand(n, -1, -1), context], 1)
             past = torch.stack(self.blocks)[None].expand(n, -1, -1)

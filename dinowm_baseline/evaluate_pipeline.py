@@ -1,15 +1,16 @@
-"""Run the teammate's benchmark with her policy and planner and our DINO-WM as the world model
-(or, without --world-model, her own Fourier model, which sqp_tvlqr needs).
-With --planner base_policy or base_cem a plain flow-matching policy (--policy) takes the place
-of her goal policy.
+r"""Evaluate goal-conditioned policies with the course episode loop.
 
-Mirrors her scripts/evaluate.py: the 300 benchmark scenes x policy seeds 0/2/3 from her
-configs/evaluation.yaml, the official episode loop, one JSON per episode (finished episodes are
-skipped on re-run) and a summary.json once all 900 are there. Split the work over processes
-with --shards N and a different --shard-index each (evaluate_pipeline.sh does that).
+Select a transfer planner to rank sampled trajectories with the Fourier model.
+For CEM, pass --world-model to substitute the DINO-WM checkpoint. The base_policy
+and base_cem variants require a plain flow-matching policy via --policy.
 
-  python -m dinowm_baseline.evaluate_pipeline --planner cem --world-model data/ckpt/dinowm_cls/best.pt \
-      --pipeline ../6280wm_project --goals data/ckpt/goals/goals.npz --out data/eval_pipeline/dinowm_cls
+The default workload is 300 scenes and three policy seeds. Existing per-episode
+JSONs are skipped. Use a new --out for different weights or runtime settings.
+Split the work with --shards N and a distinct --shard-index for each worker.
+
+  PYTHONPATH=third_party/course python -m dinowm_baseline.evaluate_pipeline \
+      --planner midpoint --num_candidate 32 --noise 0.3 --pipeline . \
+      --goals checkpoints/goals.npz --out runs/transfer
 """
 import argparse
 import json
@@ -47,7 +48,10 @@ def time_parts(model):
             stepping[0] = False
 
     timed(model.encoder, 'encode', 'encode_s')
-    timed(model.policy, 'sample', 'policy_s')
+    if hasattr(model, '_sample'):
+        timed(model, '_sample', 'policy_s')
+    else:
+        timed(model.policy, 'sample', 'policy_s')
     model.step = step
     return clock
 
@@ -55,13 +59,16 @@ def time_parts(model):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--planner', required=True,
-                   help='policy_only, rank, cem, sqp and sqp_tvlqr use her goal policy; base_policy and '
-                        'base_cem are policy_only and cem with --policy instead. rank is the best of 16 '
-                        'policy samples, rank64 of 64, rank64+1 of 64 and the previous winner')
+                   help='midpoint, timed, clean_prefix, antithetic, antithetic_feedback, policy_only, '
+                        'rank, cem, sqp, sqp_tvlqr, base_policy or base_cem. rank selects the best of '
+                        '16 policy samples, rank64 of 64, rank64+1 of 64 and the previous winner')
+    p.add_argument('--num_candidate', '--num-candidate', type=int,
+                   help='Transfer planner budget (default 32, max 32). Antithetic requires pairs, '
+                        'CleanPrefix requires a multiple of 8.')
     p.add_argument('--world-model', type=Path, help='best.pt from dinowm_baseline.train_cls (cem, base_cem); '
-                                                    'without it her Fourier checkpoints/wm.pt is used')
-    p.add_argument('--policy', type=Path, help='policy.pt from her policy.train_base (base_policy, base_cem); '
-                                               'for the other planners a goal policy in place of hers')
+                                                    'without it the Fourier checkpoints/wm.pt is used')
+    p.add_argument('--policy', type=Path, help='policy.pt from policy.train_base (base_policy, base_cem); '
+                                               'for other planners a custom goal policy')
     p.add_argument('--pipeline', type=Path, required=True, help='Checkout of 6280wm_project')
     p.add_argument('--goals', type=Path, required=True, help='The benchmark goals.npz')
     p.add_argument('--out', type=Path, required=True)
@@ -69,44 +76,74 @@ def main():
     p.add_argument('--shards', type=int, default=1)
     p.add_argument('--shard-index', type=int, default=0)
     p.add_argument('--limit', type=int, help='Only the first N of the 900 episodes (for a quick check)')
-    p.add_argument('--noise', type=float, default=1., help='Her goal policy (all planners but base_*): standard '
-                                                         'deviation of the noise its samples start from (hers 1)')
-    p.add_argument('--execute', type=int, default=1, help='policy_only: blocks of each sample run (hers 1)')
+    p.add_argument('--draw-seed', type=int, help='Shuffle scenes and rotate policy seeds for paired screens')
+    p.add_argument('--cache-antithetic', action='store_true',
+                   help='Cache frozen policy modulation and replay Antithetic with CUDA graphs')
+    p.add_argument('--noise', type=float, default=1., help='Goal policy (all planners but base_*): standard '
+                                                         'deviation of the noise its samples start from (default 1)')
+    p.add_argument('--execute', type=int, default=1, help='policy_only: blocks of each sample run (default 1)')
     p.add_argument('--timing', action='store_true',
                    help="Also record encode_s and policy_s, the parts of each episode's agent_s spent in "
                         'the encoder and in policy sampling; the rest is the planner. Run alone on the GPU')
     args = p.parse_args()
 
-    # Her packages go after the course repository on the path: `assignment` and `cube_pick`
-    # must be this checkout, which has the hand meshes (same commit as her pinned copy).
+    # Keep the simulator from PYTHONPATH ahead of the pipeline checkout.
     sys.path.append(str(args.pipeline.resolve()))
     import numpy as np
     import torch
     from assignment.training.planning import evaluate as official
     from common.config import load_config
     from dinowm_baseline.pipeline_agent import BasePolicyAgent, PlannerAgent, PolicyAgent
+    from dinowm_baseline.transfer_planner import TransferPlanner, VARIANTS, validate_budget
 
     cfg, kind = load_config('evaluation'), args.planner
+    if args.cache_antithetic and kind != 'antithetic':
+        p.error('--cache-antithetic requires --planner antithetic')
     rank = re.fullmatch(r'rank(\d+)?(\+1)?', kind)
-    if not rank and kind not in ('policy_only', 'cem', 'sqp', 'sqp_tvlqr', 'base_policy', 'base_cem'):
+    if kind in VARIANTS:
+        if args.world_model:
+            p.error('The transfer planners use the Fourier model in checkpoints/wm.pt')
+        candidates = 32 if args.num_candidate is None else args.num_candidate
+        try:
+            validate_budget(kind, candidates)
+        except ValueError as error:
+            p.error(str(error))
+    elif args.num_candidate is not None:
+        p.error('--num_candidate is only for ' + ', '.join(VARIANTS))
+    if not rank and kind not in VARIANTS and kind not in ('policy_only', 'cem', 'sqp', 'sqp_tvlqr', 'base_policy', 'base_cem'):
         p.error(f'unknown planner {kind}')
     base, variant = kind.startswith('base_'), 'rank' if rank else kind.removeprefix('base_')
     plans = variant in ('rank', 'cem', 'sqp', 'sqp_tvlqr')  # PlannerAgent variants
     options = dict(candidates=int(rank[1] or 16), keep=bool(rank[2])) if rank else {}
     if args.execute != 1 and kind != 'policy_only' or args.noise != 1 and kind.startswith('base_'):
-        p.error('--execute is for policy_only, --noise for her goal policy')
+        p.error('--execute is for policy_only, --noise for the goal policy')
     name = (kind+(f'_noise{args.noise:g}' if args.noise != 1 else '')
             +(f'_execute{args.execute}' if args.execute != 1 else ''))  # the results folder
+    if kind in VARIANTS and candidates != 32:
+        name += f'_n{candidates}'
     policy = args.policy or args.pipeline/'checkpoints/policy.pt'
     torch.set_num_threads(2)
     with np.load(args.goals) as goals:
         scenes = sorted(map(int, goals['seeds']))
     assert len(scenes) == len(set(scenes)) == cfg['scene_count']
-    tasks = [(scene, seed) for scene in scenes for seed in cfg['policy_seeds']][:args.limit]
-    model = (PlannerAgent(args.pipeline, variant, args.world_model, args.device, policy if base else None,
-                          goal_policy=None if base else args.policy, noise=args.noise, **options) if plans
-             else BasePolicyAgent(args.pipeline, policy, args.device) if base
-             else PolicyAgent(args.pipeline, args.device, args.policy, args.noise, args.execute))
+    seeds = cfg['policy_seeds']
+    if args.draw_seed is None:
+        tasks = [(scene, seed) for scene in scenes for seed in seeds]
+    else:
+        np.random.default_rng(args.draw_seed).shuffle(scenes)
+        tasks = [(scene, seeds[(index + offset) % len(seeds)])
+                 for offset in range(len(seeds)) for index, scene in enumerate(scenes)]
+    tasks = tasks[:args.limit]
+    if kind in VARIANTS:
+        model = TransferPlanner(args.pipeline, kind, args.device, args.policy, args.noise,
+                                cache_antithetic=args.cache_antithetic, candidates=candidates)
+    elif plans:
+        model = PlannerAgent(args.pipeline, variant, args.world_model, args.device, policy if base else None,
+                             goal_policy=None if base else args.policy, noise=args.noise, **options)
+    elif base:
+        model = BasePolicyAgent(args.pipeline, policy, args.device)
+    else:
+        model = PolicyAgent(args.pipeline, args.device, args.policy, args.noise, args.execute)
     official.make_agent = lambda *a, **k: model
     clock = time_parts(model) if args.timing else {}
     for task, (scene, seed) in enumerate(tasks):
@@ -125,6 +162,10 @@ def main():
         t = time.monotonic()
         row = official.run_episode(job)
         row.update(policy_seed=seed, variant=name, wall_s=time.monotonic()-t, **clock)
+        if kind in VARIANTS:
+            row['num_candidate'] = candidates
+        if args.cache_antithetic:
+            row['decoder'] = 'cached_euler_fp32_cuda_graph'
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_suffix('.partial')
         tmp.write_text(json.dumps(row, indent=2))
@@ -137,7 +178,9 @@ def main():
                       **{f'at_least{k}': sum(r['max_placed'] >= k for r in rows) for k in (1, 2, 3, 4)},
                       official_successes=sum(bool(r['success']) for r in rows),
                       policy=str(policy),
-                      world_model=str(args.world_model or args.pipeline/'checkpoints/wm.pt') if plans else None)
+                      world_model=str(args.world_model or args.pipeline/'checkpoints/wm.pt') if plans or kind in VARIANTS else None)
+        if kind in VARIANTS:
+            result['num_candidate'] = candidates
         (args.out/name/'summary.json').write_text(json.dumps(result, indent=2))
         print(json.dumps(result), flush=True)
 
