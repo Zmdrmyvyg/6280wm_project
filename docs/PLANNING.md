@@ -82,10 +82,10 @@ python -m scripts.setup_simulator
 gh release download best-2.370 -R Zmdrmyvyg/6280wm_project -p policy.pt -p count.pt -D checkpoints
 gh release download dino-fourier-dualview-91k -R Zmdrmyvyg/6280wm_project -p encoder.pt -p wm.pt -D checkpoints
 cp "$CIS6280_ROOT/dataset/goals/scripted-val300-every80/goals.npz" checkpoints/goals.npz
-python -m scripts.verify_assets
+python -m scripts.evaluate_transfer
 ```
 
-The release uses the trained goal policy, frozen DINOv2 encoder and 91k Fourier dynamics. When `goal_latents.pt` is absent the planner encodes the supplied goal frames at reset. A complete original 19k checkout with its matching goal cache retains its original verification path. Use separate checkouts or output directories for different weights.
+The transfer runner verifies the goal policy, encoder, Fourier checkpoint and course goals. Both the 91k and original packaged 19k Fourier hashes are recognized. All six transfers encode the supplied RGB goals at reset. The original four root commands still use `scripts.verify_assets` with the original packaged 19k files including `goal_latents.pt`. Keep separate checkpoint directories for the two releases.
 
 ```bash
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
@@ -96,7 +96,7 @@ All six root selections use the goal-conditioned policy and the team's clock. Ea
 
 | Root name | Slot limits | Goal-policy behavior |
 |---|---|---|
-| `continuation` | 3–32 | Reserve one slot for the shifted previous winner. A total of 32 maps to the existing `rank31+1`. |
+| `continuation` | 3–32 | Reserve one slot for the shifted previous winner. A total of 32 uses the `rank31+1` sampling rule in the transfer runner. |
 | `timed` | 1–32 | Independent Euler trajectories with closest-approach scoring until the branch's current goal deadline. |
 | `midpoint` | 1–32 | Five midpoint steps, ten policy evaluations. |
 | `clean_prefix` | 8, 16, 24, 32 | Keep one block of the best four initial plans and average across completions. Use independent proposals when the remaining horizon is one. |
@@ -105,9 +105,11 @@ All six root selections use the goal-conditioned policy and the team's clock. Ea
 
 The course Timed configuration queues two blocks and advances on proximity or timeout. The goal-policy version binds goals to the trained 16-block schedule and the remaining time. Its last goal uses the branch's rolling horizon. All five closest-approach variants clip the native actions before Fourier prediction.
 
+The transfer runner writes to `<out>/goal_transfers/<release>/<variant>/`. The variant includes the total budget, noise and optional CUDA cache setting. This keeps every original experiment directory separate even when the same `--out` is supplied. The five sampled-path planners plus Continuation use the root `scripts.evaluate` command. The original `dinowm_baseline.evaluate_pipeline` accepts its original planner choices.
+
 ## Appendix A · Goal-policy comparisons
 
-The original trained-model comparison uses the pipeline below. The direct pipeline defaults to noise 1, so specify the noise explicitly. Use `policy_only`, `cem`, `sqp` and `sqp_tvlqr` at 1 or 0.3 for the main comparison. Keep the same checkpoint directory and renderer throughout. The original `rank128+1` result is documented in the [team run summary](../dinowm_baseline/scripts/README.md). Its candidate count predates the new 32-slot budget.
+Use the [team environment](../dinowm_baseline/README.md#run), including its pinned stable-worldmodel dependency, for the following commands. The original trained-model comparison uses the pipeline below. The direct pipeline defaults to noise 1, so specify the noise explicitly. Use `policy_only`, `cem`, `sqp` and `sqp_tvlqr` at 1 or 0.3 for the main comparison. Keep the same checkpoint directory and renderer throughout. The original `rank128+1` result is documented in the [team run summary](../dinowm_baseline/scripts/README.md). Its candidate count predates the new 32-slot budget.
 
 ```bash
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
@@ -124,7 +126,7 @@ The trained pipeline writes per-episode records. A summary requires a complete s
 
 ```bash
 PYTHONPATH=third_party/course python -m unittest -v tests.test_planner_entry dinowm_baseline.test_transfer_planner
-# Additional CPU tests with checkpoints installed
+# Original packaged tests require the 19k setup and goal_latents.pt
 PYTHONPATH=third_party/course python -m unittest -v tests.test_packaged_pipeline
 (cd course_planning && python -m unittest discover -s tests)
 ```

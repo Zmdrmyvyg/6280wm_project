@@ -1,5 +1,5 @@
 """Evaluate all 300 scenes x 3 seeds by default,with resumable per-case JSON."""
-import argparse,json,os,time
+import argparse,json,math,time
 from pathlib import Path
 from common.config import PROJECT_ROOT,load_config,add_course_path
 
@@ -7,36 +7,23 @@ from dinowm_baseline.transfer_config import VARIANTS, validate_budget
 
 
 def run_transfer(args, cfg, kind, parser):
-    # The trained-model pipeline encodes the supplied goals at reset and uses
-    # Fourier weights from the selected release, independently of the 19k manifest.
-    from dinowm_baseline.evaluate_pipeline import main as evaluate_pipeline
-
-    count = 32 if args.num_candidate is None else args.num_candidate
-    noise = 0.3 if args.noise is None else args.noise
-    if kind == 'continuation':
-        if not 3 <= count <= 32:
-            parser.error('continuation takes 3 to 32 slots including one retained plan')
-        kind = f'rank{count - 1}+1'
-        options = []
-    else:
-        try:
-            validate_budget(kind, count)
-        except ValueError as error:
-            parser.error(str(error))
-        options = ['--num_candidate', str(count)]
-
-    return evaluate_pipeline([
-        '--planner', kind, '--pipeline', str(PROJECT_ROOT),
-        '--goals', str(PROJECT_ROOT / cfg['goals']), '--out', str(args.out),
-        '--device', args.device or cfg['device'], '--noise', str(noise),
-        '--shards', str(args.shards), '--shard-index', str(args.shard_index), *options,
-    ])
+    from scripts import evaluate_transfer
+    args.num_candidate = 32 if args.num_candidate is None else args.num_candidate
+    args.noise = 0.3 if args.noise is None else args.noise
+    try:
+        validate_budget(kind, args.num_candidate)
+    except ValueError as error:
+        parser.error(str(error))
+    if not math.isfinite(args.noise) or args.noise < 0:
+        parser.error('noise must be finite and nonnegative')
+    if args.cache_antithetic and kind != 'antithetic':
+        parser.error('--cache-antithetic requires --planner antithetic')
+    return evaluate_transfer.run(args, cfg)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    extra = ('continuation', *VARIANTS)
-    parser.add_argument('--planner', choices=('policy_only', 'cem', 'sqp', 'sqp_tvlqr', *extra))
+    parser.add_argument('--planner', choices=('policy_only', 'cem', 'sqp', 'sqp_tvlqr', *VARIANTS))
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--device')
     parser.add_argument('--shards', type=int, default=1)
@@ -45,16 +32,18 @@ def main(argv=None):
                         help='Transferred planners only. Total trajectory slots including reuse (default 32).')
     parser.add_argument('--noise', type=float,
                         help='Transferred planners only. Initial noise standard deviation (default 0.3).')
+    parser.add_argument('--cache-antithetic', action='store_true',
+                        help='Use CUDA graph replay for the transferred Antithetic planner.')
     args = parser.parse_args(argv)
     cfg = load_config('evaluation')
     kind = args.planner or load_config('planner')['default']
     if not 0 <= args.shard_index < args.shards:
         parser.error('use --shards N and an index from 0 to N-1')
     add_course_path()
-    if kind in extra:
+    if kind in VARIANTS:
         return run_transfer(args, cfg, kind, parser)
-    if args.num_candidate is not None or args.noise is not None:
-        parser.error('--num_candidate and --noise are for transferred planners only')
+    if args.num_candidate is not None or args.noise is not None or args.cache_antithetic:
+        parser.error('transfer options require a transferred planner')
 
     import numpy as np
     import torch

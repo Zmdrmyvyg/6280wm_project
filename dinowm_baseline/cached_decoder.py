@@ -1,8 +1,20 @@
 """FP32 CUDA graph for the frozen, lag-zero Antithetic policy sampler."""
 import torch
+import torch.nn.functional as F
 
 from common.torch_utils import modulate
 from policy.backbone import timestep_embedding
+
+
+def _forward_modulated(block, tokens, modulation, mask):
+    """Run policy.backbone.Block.forward with its AdaLN tensor already computed."""
+    s1, g1, a1, s2, g2, a2 = modulation.chunk(6, -1)
+    b, n, d = tokens.shape
+    h = modulate(block.norm1(tokens), s1, g1)
+    q, k, v = block.qkv(h).view(b, n, 3, block.heads, d // block.heads).permute(2, 0, 3, 1, 4)
+    attention = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+    tokens = tokens + a1 * block.proj(attention.transpose(1, 2).reshape(b, n, d))
+    return tokens + a2 * block.mlp(modulate(block.norm2(tokens), s2, g2))
 
 
 class CachedEulerDecoder:
@@ -45,7 +57,7 @@ class CachedEulerDecoder:
         for delta, layers, output in self.steps:
             tokens = torch.cat((observations, model.act_in(actions)), dim=1) + model.pos
             for block, modulation in zip(model.blocks, layers, strict=True):
-                tokens = block.forward_modulated(tokens, modulation, model.mask)
+                tokens = _forward_modulated(block, tokens, modulation, model.mask)
             shift, scale = output.chunk(2, dim=-1)
             features = model.norm(tokens[:, model.cfg.context:])
             velocity = model.out(modulate(features, shift, scale)).float()

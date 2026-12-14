@@ -4,25 +4,28 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from dinowm_baseline.pipeline_agent import PolicyAgent, load_fourier
-from policy.agent import planning_clock
+from policy.agent import Agent as PolicyAgent, planning_clock
+from world_model.model import load_fourier
 
 from dinowm_baseline.transfer_config import MIRRORED, VARIANTS, validate_budget
 
 
 class TransferPlanner(PolicyAgent):
-    """Score the closest approach to the active reference before its deadline."""
+    """Plan from RGB and goal frames with the team's goal-conditioned checkpoints."""
 
     def __init__(self, repo, variant, device='cuda', path=None, noise=.3, cache_antithetic=False,
                  candidates=32):
         validate_budget(variant, candidates)
         self.candidates = candidates
-        super().__init__(repo, device, path)
+        self.variant = variant
+        checkpoints = Path(repo) / 'checkpoints'
+        if variant == 'continuation':
+            self.extra_generator = torch.Generator(device=device)
+        super().__init__(path or checkpoints / 'policy.pt', checkpoints / 'encoder.pt', device)
         if self.lag != 0 or self.n_steps != 10:
             raise ValueError('Expected the branch 10-evaluation, lag-zero schedule')
-        self.variant = variant
         self.noise = noise
-        self.fm = load_fourier(Path(repo)/'checkpoints/wm.pt', device)
+        self.fm, _ = load_fourier(checkpoints / 'wm.pt', device)
         for key in ('z_mean', 'z_std'):
             torch.testing.assert_close(getattr(self.fm, key), getattr(self, key), atol=1e-6, rtol=1e-6)
         self.action_mean = torch.as_tensor(self.a_mean, device=device)
@@ -42,6 +45,10 @@ class TransferPlanner(PolicyAgent):
         self.forecast = None
         self.errors = 0
         self.bias = self.error_square = None
+        if self.variant == 'continuation':
+            # Match the independent proposal stream in planner.base.Agent.reset.
+            self.extra_generator.manual_seed((int(seed or 0) + 31013) % (2**63 - 1))
+            self.kept, self.reused = None, 0
 
     def _sample(self, context, goal, remaining, prefixes=None):
         count = self.candidates
@@ -77,6 +84,35 @@ class TransferPlanner(PolicyAgent):
                 velocity = self.policy.backbone(conditioned, halfway, middle).float()
             x = x + step * velocity
         return x if prefixes is None else torch.cat((prefixes, x), dim=1)
+
+    def _continuation(self, z, context, goal, remaining):
+        """Mirror rankN+1 using the previous winner and N fresh goal-policy plans."""
+        def draw(count, generator):
+            conditioned = self.policy.conditioned_context(
+                context.expand(count, -1, -1), goal.expand(count, -1),
+                torch.full((count,), remaining, device=self.device))
+            x = self.noise * torch.randn(count, self.generate, self.policy.cfg.action_dim,
+                                         device=self.device, generator=generator)
+            return self._decode(conditioned, x)
+
+        # Preserve the original ranker's separate anchor stream and CPU affine
+        # conversion. The remaining fresh plans use the second generator.
+        fresh = self.candidates - 1
+        anchor = draw(1, self.generator).cpu().numpy()
+        anchor = np.clip(anchor * self.a_std + self.a_mean, -1, 1)
+        extras = draw(fresh - 1, self.extra_generator)
+        extras = (extras * self.action_std + self.action_mean).clamp(-1, 1)
+        plans = torch.cat((torch.from_numpy(anchor).to(self.device), extras))
+        plans = plans.reshape(fresh, self.generate, 5, 25)
+        if self.kept is not None:
+            plans = torch.cat((plans, self.kept[None]))
+        end = self.fm.terminal(z.expand(len(plans), -1), plans[:, :remaining].flatten(1, 2))
+        scores = (end - goal).square().mean(-1)
+        best = int(scores.argmin()) if torch.isfinite(scores).all() else 0
+        self.reused = self.reused + 1 if best == fresh else 0
+        shifted = torch.cat((plans[best, 1:], torch.zeros_like(plans[best, :1])))
+        self.kept = shifted if self.reused < 15 else None
+        return plans[best, 0]
 
     def _rollout(self, z, blocks, remaining):
         native = (blocks * self.action_std + self.action_mean).clamp(-1, 1)
@@ -130,6 +166,10 @@ class TransferPlanner(PolicyAgent):
         context = torch.stack(padding + self.history)[None]
         self.index, remaining = planning_clock(self.observation, len(self.goals))
         goal = self.goals[self.index]
+        if self.variant == 'continuation':
+            action = self._continuation(z, context, goal, remaining)
+            self.observation += 1
+            return action.cpu().numpy()
         blocks = self._sample(context, goal, remaining)
         proposals, prediction = self._rollout(z, blocks, remaining)
         if self.variant == 'antithetic_feedback':

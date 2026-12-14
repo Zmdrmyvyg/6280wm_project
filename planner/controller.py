@@ -52,21 +52,17 @@ class Agent(baseline.Agent):
         for key,value in [('a_mean',self.a_mean),('a_std',self.a_std)]:
             expected=getattr(self.fm,key)[None].expand(5,-1)
             torch.testing.assert_close(torch.as_tensor(value,device=self.device).reshape(5,25),expected,atol=1e-6,rtol=1e-6)
-        cache = snap / 'goal_latents.pt'
-        self.goal_cache = torch.load(cache, map_location='cpu', weights_only=False) if cache.is_file() else None
+        self.goal_cache=torch.load(self.run/'checkpoints/goal_latents.pt',map_location='cpu',weights_only=False)
         self.extra_generator=torch.Generator(device=self.device);self.search_generator=torch.Generator(device=self.device)
         self.diag_path=None;self.reset()
 
     def reset(self,goal_frames=None,init_frame=None,seed=None):
-        # The 91k release has no precomputed goal archive. In that case both
-        # components use the goal frames supplied by the course episode loop.
-        cached_frames = goal_frames if self.goal_cache is not None else None
-        baseline.Agent.reset(self, cached_frames, init_frame, seed)
+        baseline.Agent.reset(self,goal_frames,init_frame,seed)
         self.policy.clear();self.policy_goals=None
         if goal_frames is not None:
+            # Policy goals use precisely its policy-only online encode path.
+            # WM goals retain the separately pinned original WM goal cache.
             self.policy_goals=GoalOnlyAgent.encode(self,np.asarray(goal_frames))
-            if self.goal_cache is None:
-                self.goals = self.policy_goals
             assert len(self.policy_goals)==len(self.goals)
 
     @torch.no_grad()

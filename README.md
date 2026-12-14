@@ -8,8 +8,8 @@ course validation scenes with policy seeds 0, 2 and 3.
 
 - [Report commands, model setup and timing definitions](docs/PLANNING.md)
 - [Goal-policy versions](dinowm_baseline/transfer_planner.py) of Midpoint, Timed,
-  CleanPrefix, Antithetic and Antithetic with feedback. Continuation uses the
-  existing [retained-plan ranker](dinowm_baseline/pipeline_agent.py).
+  CleanPrefix, Antithetic, Antithetic with feedback and Continuation. The
+  [transfer runner](scripts/evaluate_transfer.py) writes to its own folder.
 - [Frozen course planner catalog](course_planning/PLANNERS.md) and
   [historical scores](course_planning/REPORT.md) from the separate course models.
 
@@ -56,10 +56,13 @@ Private checkpoint downloads require `gh auth login`, or manually download
 `policy.pt` from the private **best-2.370** release into `checkpoints/`.
 This is the selected goal-conditioned FM EMA60000 checkpoint.
 The download helper fetches only the policy. See the [91k setup](docs/PLANNING.md#goal-policy-versions)
-for the encoder, world model, count head and course goals. The original 19k
-configuration uses its matching latent cache. The 91k setup encodes the supplied
-goal frames when the cache is absent. Run `python -m scripts.verify_assets` to
-check the release files.
+for the encoder, world model, count head and course goals. The six new planners
+encode goal images at reset. Check their assets with `python -m scripts.evaluate_transfer`.
+
+The four original commands below retain the packaged 19k checkpoint and
+`goal_latents.pt` requirements, checked by `python -m scripts.verify_assets`.
+For the paper's trained-model commands see the original
+[goal-policy pipeline](dinowm_baseline/README.md#run).
 
 ## Evaluate
 
