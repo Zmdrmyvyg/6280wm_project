@@ -1,46 +1,102 @@
-"""Evaluate all300scenes x3seeds by default,with resumable per-case JSON."""
-import argparse,json,os,time
+"""Run a named planner with the frozen CIS 6280 release. Default to 900 episodes."""
+import argparse
+from dataclasses import asdict
+import json
+import math
+import os
 from pathlib import Path
-from common.config import PROJECT_ROOT,load_config,add_course_path
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--planner',choices=['policy_only','cem','sqp','sqp_tvlqr'],default=None)
-    parser.add_argument('--out',type=Path,required=True)
-    parser.add_argument('--device',default=None)
-    parser.add_argument('--shards',type=int,default=1);parser.add_argument('--shard-index',type=int,default=0)
-    args=parser.parse_args();cfg=load_config('evaluation');kind=args.planner or load_config('planner')['default']
-    assert args.shards>0 and 0<=args.shard_index<args.shards
-    add_course_path()
-    import numpy as np
-    import torch
-    from scripts.verify_assets import verify
-    verify()
-    from assignment.training.planning import evaluate as official
-    from policy.agent import Agent as PolicyAgent
-    from planner.controller import Agent as PlannerAgent
-    device=args.device or cfg['device'];torch.set_num_threads(2)
-    with np.load(PROJECT_ROOT/cfg['goals']) as goals:scenes=sorted(map(int,goals['seeds']))
-    assert len(scenes)==len(set(scenes))==cfg['scene_count']
-    tasks=[(scene,seed) for scene in scenes for seed in cfg['policy_seeds']]
-    model=(PolicyAgent(PROJECT_ROOT/'checkpoints/policy.pt',PROJECT_ROOT/'checkpoints/encoder.pt',device=device)
-        if kind=='policy_only' else PlannerAgent(PROJECT_ROOT,kind,device=device))
-    official.make_agent=lambda *a,**k:model
-    for task,(scene,seed) in enumerate(tasks):
-        if task%args.shards!=args.shard_index:continue
-        target=args.out/kind/f'seed{seed}'/f'scene{scene}.json'
-        if target.exists():
-            row=json.loads(target.read_text());assert (row['scene_seed'],row['policy_seed'],row['variant'])==(scene,seed,kind);continue
-        model.scene_seed=scene;model.diag_path=None
-        job=('goal',str(PROJECT_ROOT/'checkpoints/policy.pt'),None,{},scene,
-            dict(target_count=cfg['target_count'],horizon=cfg['native_horizon'],terminate_on_ground=cfg['terminate_on_ground']),
-            cfg['resolution'],None,str(PROJECT_ROOT/cfg['goals']),seed)
-        t=time.monotonic();row=official.run_episode(job)
-        row.update(policy_seed=seed,variant=kind,wall_s=time.monotonic()-t)
-        target.parent.mkdir(parents=True,exist_ok=True);tmp=target.with_suffix('.partial');tmp.write_text(json.dumps(row,indent=2));tmp.replace(target)
-        print(json.dumps(row),flush=True)
-    rows=[json.loads(p.read_text()) for p in (args.out/kind).glob('seed*/scene*.json')]
-    expected=set(tasks);actual={(r['scene_seed'],r['policy_seed']) for r in rows};assert len(actual)==len(rows) and actual<=expected
-    result=dict(complete=actual==expected,episodes=len(rows),required=len(tasks),mean_peak_boxes=sum(r['max_placed'] for r in rows)/len(rows) if rows else None,at_least2=sum(r['max_placed']>=2 for r in rows),four=sum(r['max_placed']>=4 for r in rows),official_successes=sum(bool(r['success']) for r in rows))
-    (args.out/kind/'summary.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
-if __name__=='__main__':main()
+from planners.registry import catalog, resolve
+from scripts import benchmark, course
+
+
+def list_planners():
+    for name, entry in catalog().items():
+        design = resolve(name, allow_stereo=True)
+        label = 'diagnostic' if design.diagnostic else design.family
+        print(f'{name:36} {label:13} {design.max_candidates:2}  {entry["description"]}')
+
+
+def output_folder(args, design):
+    tag = f'{design.name}-n{design.max_candidates}'
+    if design.historical:
+        tag = f'{design.name}-historical-fresh{design.config["candidates"]}'
+    scope = 'official' if args.official else 'full'
+    if args.screen:
+        seeds = '-'.join(map(str, args.policy_seeds))
+        scope = f'screen{args.screen}-draw{args.draw_seed}-seeds{seeds}'
+    return args.out/tag/scope
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--list-planners', '--list', action='store_true',
+                   help='show the name, family, default total slots and design')
+    p.add_argument('--planner', help='name from --list-planners')
+    p.add_argument('--num_candidate', '--num-candidate', type=int, metavar='N',
+                   help='total slots per decision, including retained plans, up to 32')
+    p.add_argument('--historical', action='store_true',
+                   help='replay early campaigns where N counts only fresh policy samples')
+    p.add_argument('--allow-stereo', action='store_true',
+                   help='enable the separate calibrated controller archive')
+    p.add_argument('--out', type=Path, default=Path('runs/eval'), help='parent of per-design results')
+    p.add_argument('--course-root', type=Path, default=course.COURSE_ROOT,
+                   help='course checkout (defaults to CIS6280_ROOT or sibling cis6280-final-project)')
+    p.add_argument('--official', action='store_true',
+                   help='use the course main() for three native 300-scene reports, without resume')
+    modes = p.add_mutually_exclusive_group()
+    modes.add_argument('--full', action='store_true', help='all 300 scenes and 3 policy seeds (default)')
+    modes.add_argument('--screen', type=int, metavar='N', help='sample N scenes for a separate screen')
+    p.add_argument('--draw-seed', type=int, default=6280, help='scene draw for --screen')
+    p.add_argument('--policy-seeds', type=int, nargs='+', help='screen seeds (default 0)')
+    p.add_argument('--workers', type=int, default=1)
+    p.add_argument('--gpus', default='0', help='comma-separated physical GPU ids')
+    p.add_argument('--video', action='store_true', help='save a video for each new episode')
+    p.add_argument('--usd-per-hour', type=float, help='optional cost estimate from active wall time')
+    actions = p.add_mutually_exclusive_group()
+    actions.add_argument('--dry-run', action='store_true', help='print the resolved run without loading dependencies')
+    actions.add_argument('--check', action='store_true', help='verify course files and import the planner, no simulation')
+    args = p.parse_args(argv)
+    if args.list_planners:
+        return list_planners()
+    if not args.planner:
+        p.error('choose --planner NAME or --list-planners')
+    if args.official and (args.screen is not None or args.usd_per_hour is not None or args.video):
+        p.error('--official is for full runs. Screens, video and cost estimates use the resumable runner.')
+    if args.screen is not None and not 1 <= args.screen <= 300:
+        p.error('--screen must be between 1 and 300')
+    if args.policy_seeds and not args.screen:
+        p.error('--policy-seeds is for screens only. Full runs always use 0, 2 and 3.')
+    args.policy_seeds = args.policy_seeds or ([0] if args.screen else list(course.SEEDS))
+    if min(args.policy_seeds) < 0 or len(set(args.policy_seeds)) != len(args.policy_seeds):
+        p.error('policy seeds must be nonnegative and distinct')
+    if args.draw_seed < 0 or args.workers <= 0:
+        p.error('use a nonnegative draw seed and at least one worker')
+    if args.usd_per_hour is not None and (not math.isfinite(args.usd_per_hour) or args.usd_per_hour < 0):
+        p.error('invalid hourly rate')
+    args.renderer = os.environ.get('MUJOCO_GL', os.environ.get('PYOPENGL_PLATFORM', 'egl'))
+    if args.renderer not in ('egl', 'osmesa'):
+        p.error('set MUJOCO_GL to egl or osmesa')
+    try:
+        args.gpus = list(map(int, args.gpus.split(',')))
+        if min(args.gpus) < 0:
+            raise ValueError('GPU ids must be nonnegative')
+        design = resolve(args.planner, args.num_candidate, historical=args.historical,
+                         allow_stereo=args.allow_stereo)
+        folder = output_folder(args, design)
+        if args.dry_run or args.check:
+            if args.check:
+                course.verify(args.course_root)
+                design.load()
+            print(json.dumps(dict(design=asdict(design), episodes=(args.screen or 300)*len(args.policy_seeds),
+                                  policy_seeds=args.policy_seeds, renderer=args.renderer,
+                                  runner="course.main" if args.official else "resumable",
+                                  release_verified=args.check, output=str(folder)), indent=2))
+            return
+        benchmark.run(args, design, folder)
+    except (ValueError, FileNotFoundError, ModuleNotFoundError, BlockingIOError) as exc:
+        p.error(str(exc))
+
+
+if __name__ == '__main__':
+    main()

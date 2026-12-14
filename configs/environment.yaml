@@ -1,9 +1,0 @@
-evaluated_gpu_runtime:
-  torch: 2.10.0+rocm7.1
-  torchvision: 0.25.0+rocm7.1
-  transformers: 4.57.1
-  mujoco: 3.13.0
-  numpy: 2.4.3
-gpu_installation: Install the appropriate CUDA/ROCm torch2.10 and torchvision0.25
-  build before requirements.txt
-renderer: osmesa;llvmpipe;unchanged official task/evaluation code
